@@ -218,7 +218,7 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
               <i data-lucide="trending-down" class="w-4 h-4 text-emerald-600"></i>
-              <span>خيارات أسعار الشراء المتاحة (مرتبة من الأقل سعراً):</span>
+              <span>خيارات أسعار الشراء المتاحة (مرتبة تلقائياً من الأقل سعراً):</span>
             </span>
             <button onclick="closeOptionsBox()" class="text-xs text-slate-500 hover:text-slate-800 font-bold px-2 py-1 rounded hover:bg-slate-100">إغلاق ✕</button>
           </div>
@@ -289,7 +289,7 @@
 
     let itemsArray = [];
     let itemsMap = new Map();
-    let uniqueNamesList = []; // For instant autocomplete prediction
+    let uniqueNamesList = [];
     let currentOrder = JSON.parse(localStorage.getItem('smart_current_order') || '[]');
     let orderCounter = parseInt(localStorage.getItem('smart_purchases_order_seq') || '1');
     let activeTab = 'db';
@@ -443,7 +443,6 @@
       if (tab === 'order') renderOrderTable();
     }
 
-    // Hide autocomplete when clicking outside
     document.addEventListener('click', (e) => {
       const inp = document.getElementById('orderItemInput');
       const drop = document.getElementById('autocompleteDropdown');
@@ -724,7 +723,6 @@
         return;
       }
 
-      // Prefix matches first, then substring matches
       const prefixMatches = [];
       const subMatches = [];
 
