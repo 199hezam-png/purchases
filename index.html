@@ -1,1056 +1,173 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>نظام إدارة الأصناف وطلبيات الشراء الذكي</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <style>
-    @page {
-      size: A4 portrait;
-      margin: 7mm;
-    }
-
-    @media print {
-      html, body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        font-size: 10.5pt !important;
-        line-height: 1.45 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .no-print { display: none !important; }
-      main {
-        max-width: 100% !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .print-full {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-        border-radius: 0 !important;
-      }
-      .print-header-box {
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        background: #f1f5f9 !important;
-        border: 1.5px solid #0f172a !important;
-        border-radius: 6px !important;
-        padding: 8px 12px !important;
-        margin-bottom: 10px !important;
-      }
-      table.unified-order-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-        table-layout: auto !important;
-        border: 1.5px solid #0f172a !important;
-      }
-      table.unified-order-table thead {
-        display: table-header-group !important;
-      }
-      table.unified-order-table thead th {
-        background-color: #0f172a !important;
-        color: #ffffff !important;
-        border: 1px solid #0f172a !important;
-        padding: 7px 8px !important;
-        font-weight: 700 !important;
-      }
-      table.unified-order-table tbody td {
-        border: 1px solid #475569 !important;
-        padding: 6px 8px !important;
-        color: #0f172a !important;
-      }
-      table.unified-order-table tbody tr {
-        page-break-inside: avoid !important;
-      }
-      tr.supplier-group-row td {
-        background-color: #dbeafe !important;
-        color: #0c4a6e !important;
-        border-top: 1.5px solid #0f172a !important;
-        border-bottom: 1.5px solid #0284c7 !important;
-        font-weight: 800 !important;
-        padding: 6px 8px !important;
-      }
-      tr.supplier-subtotal-row td {
-        background-color: #f0fdf4 !important;
-        color: #14532d !important;
-        border-bottom: 1.5px solid #0f172a !important;
-        font-weight: 700 !important;
-        padding: 5px 8px !important;
-      }
-      table.unified-order-table tfoot td {
-        background-color: #0f172a !important;
-        color: #ffffff !important;
-        border: 1px solid #0f172a !important;
-        padding: 8px !important;
-        font-weight: 800 !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة الأصناف وطلبيات الشراء الذكي</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+body{background:linear-gradient(135deg,#f1f5f9,#f8fafc 55%,#eff6ff);color:#1e293b}
+button,input{font:inherit}
+.panel{background:#fff;border:1px solid #dbe3ee;border-radius:16px;box-shadow:0 3px 14px #0f172a0a}
+.field{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;background:#f8fafc;outline:none}
+.field:focus{border-color:#0284c7;box-shadow:0 0 0 3px #0ea5e922;background:white}
+.btn{border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px}
+.btn-primary{background:#0369a1;color:#fff}.btn-primary:hover{background:#075985}
+.btn-green{background:#059669;color:#fff}.btn-dark{background:#0f172a;color:#fff}
+.btn-light{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:right}
+th{background:#f1f5f9;color:#334155;font-weight:800;white-space:nowrap}
+.suggestion{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;text-align:right;background:#fff}
+.suggestion:hover,.suggestion.active{background:#e0f2fe}
+#autocompleteDropdown{position:absolute;inset-inline:0;top:calc(100% + 5px);z-index:60;max-height:270px;overflow:auto;background:white;border:1px solid #bae6fd;border-radius:12px;box-shadow:0 12px 30px #0f172a20}
+#purchaseOptionsBox{border:1px solid #a7f3d0;background:#f0fdf4;border-radius:12px;padding:12px}
+.offer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:white;border:1px solid #d1d5db;border-radius:10px}
+.offer.best{border:2px solid #10b981;background:#ecfdf5}
+.supplier-group-row td{background:#dbeafe;color:#0c4a6e;font-weight:800;border-top:2px solid #334155}
+.supplier-subtotal-row td{background:#ecfdf5;color:#14532d;font-weight:800}
+#ordersContainer{overflow:visible}
+.order-table{table-layout:auto}
+.order-table th{background:#0f172a;color:#fff;border:1px solid #334155}
+.order-table td{border:1px solid #94a3b8}
+.order-table tfoot td{background:#0f172a;color:white;font-weight:800}
+.hidden{display:none!important}
+@page{size:A4 portrait;margin:6mm}
+@media print{
+ html,body{background:#fff!important;color:#111827!important;margin:0!important;padding:0!important;width:100%!important;font-size:10pt!important;line-height:1.35!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .no-print,header,.screen-only{display:none!important}
+ main{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
+ #viewOrder{display:block!important}
+ #viewDb{display:none!important}
+ .print-header-box{display:flex!important;justify-content:space-between;align-items:center;background:#e2e8f0!important;border:1px solid #0f172a;padding:8px 10px;margin-bottom:8px}
+ #ordersContainer,.panel{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+ .order-table{width:100%!important;table-layout:fixed!important;font-size:9pt!important}
+ .order-table th,.order-table td{padding:5px 5px!important;overflow-wrap:anywhere!important}
+ .order-table thead{display:table-header-group}
+ .order-table tr{break-inside:avoid;page-break-inside:avoid}
+ .supplier-group-row td{background:#dbeafe!important;color:#0c4a6e!important}
+ .supplier-subtotal-row td{background:#dcfce7!important;color:#14532d!important}
+ .order-table tfoot{display:table-row-group}
+}
+</style>
 </head>
-<body class="bg-gradient-to-br from-slate-100 via-slate-50 to-sky-50/40 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
-
-  <!-- Header -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-lg no-print sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center shadow-md">
-          <i data-lucide="package-search" class="w-5 h-5 text-white"></i>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">نظام إدارة الأصناف والطلبيات الذكي</h1>
-          <p class="text-[11px] text-slate-300">محرك فائق السرعة • يدعم 100,000+ صنف وفواتير مودرن سوفت</p>
-        </div>
-      </div>
-
-      <div class="flex gap-2">
-        <button id="navDbTab" onclick="switchTab('db')" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
-          <i data-lucide="database" class="w-4 h-4"></i>
-          <span>قاعدة الأصناف</span>
-          <span id="dbCountBadge" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
-        </button>
-        <button id="navOrderTab" onclick="switchTab('order')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition border border-slate-700">
-          <i data-lucide="shopping-cart" class="w-4 h-4 text-emerald-400"></i>
-          <span>تسجيل طلبية الشراء</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
-
-    <!-- ==================== VIEW 1: ITEMS DATABASE ==================== -->
-    <section id="viewDb" class="space-y-4">
-      <div class="bg-white/95 backdrop-blur p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">قاعدة بيانات الأصناف والأسعار التاريخية</h2>
-            <p class="text-xs text-slate-500 mt-0.5">تخزين IndexedDB عالي السعة — استورد فواتير مودرن سوفت أو Excel مهما كان حجمها</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              <span>استيراد فواتير Excel</span>
-              <input type="file" accept=".xlsx, .xls" multiple class="hidden" onchange="importExcelFile(event)">
-            </label>
-            <button onclick="clearDatabase()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2.5 rounded-xl text-xs font-bold transition">
-              مسح البيانات
-            </button>
-          </div>
-        </div>
-
-        <!-- Import Progress Indicator -->
-        <div id="importStatus" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold"></div>
-
-        <!-- Search Bar -->
-        <div class="relative">
-          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
-          <input type="text" id="dbSearch" oninput="onDbSearchInput()" placeholder="ابحث فوراً باسم الصنف أو المورد..." class="w-full pr-11 pl-4 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
-        </div>
-
-        <!-- DB Table -->
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-right text-sm">
-            <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
-              <tr>
-                <th class="p-3">#</th>
-                <th class="p-3">اسم الصنف</th>
-                <th class="p-3">الوحدة</th>
-                <th class="p-3">أقل سعر شراء</th>
-                <th class="p-3">المورد (الأقل سعراً)</th>
-                <th class="p-3 text-center">الموردون</th>
-                <th class="p-3 text-center">مرات الطلب</th>
-                <th class="p-3">آخر سعر</th>
-              </tr>
-            </thead>
-            <tbody id="dbTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
-          </table>
-        </div>
-
-        <!-- Pagination Controls -->
-        <div id="dbPagination" class="flex flex-wrap justify-between items-center gap-2 pt-2 text-xs text-slate-600"></div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 2: PURCHASE ORDER ==================== -->
-    <section id="viewOrder" class="hidden space-y-5">
-      
-      <!-- Order Header Controls -->
-      <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap justify-between items-center gap-4 no-print">
-        <div class="flex items-center gap-5">
-          <div class="bg-sky-50 border border-sky-200/70 px-4 py-2 rounded-xl">
-            <span class="text-[11px] text-sky-700 block font-bold">رقم الطلبية التسلسلي</span>
-            <span id="orderNumberDisplay" class="text-xl sm:text-2xl font-black text-sky-900">ORD-001</span>
-          </div>
-          <div>
-            <span class="text-[11px] text-slate-400 block font-bold">تاريخ الطلبية</span>
-            <span id="orderDateDisplay" class="text-sm font-extrabold text-slate-800"></span>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="startNewOrder()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
-            <i data-lucide="file-plus" class="w-4 h-4"></i> طلبية جديدة
-          </button>
-          <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
-            <i data-lucide="printer" class="w-4 h-4 text-sky-400"></i> طباعة الطلبية (PDF)
-          </button>
-        </div>
-      </div>
-
-      <!-- Add Item to Order Form (Options ABOVE input + Autocomplete suggestions) -->
-      <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80 border-r-4 border-r-sky-600 space-y-4 no-print">
-        
-        <!-- Live Purchase Options Box (ABOVE Input) -->
-        <div id="purchaseOptionsBox" class="hidden space-y-2.5 pb-3 border-b border-slate-200">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
-              <i data-lucide="trending-down" class="w-4 h-4 text-emerald-600"></i>
-              <span>خيارات أسعار الشراء المتاحة (مرتبة تلقائياً من الأقل سعراً):</span>
-            </span>
-            <button onclick="closeOptionsBox()" class="text-xs text-slate-500 hover:text-slate-800 font-bold px-2 py-1 rounded hover:bg-slate-100">إغلاق ✕</button>
-          </div>
-          <div id="purchaseOptionsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-
-        <h3 class="font-extrabold text-slate-900 flex items-center gap-2 text-sm">
-          <i data-lucide="plus-circle" class="w-5 h-5 text-sky-600"></i>
-          <span>إدخال الصنف مع التوقع الفوري واختيار أقل سعر شراء</span>
-        </h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-          <div class="sm:col-span-2 relative">
-            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الصنف (اكتب أحرف الصنف للتوقع)</label>
-            <input type="text" id="orderItemInput"
-                   oninput="onOrderSearchInput()"
-                   onkeydown="onOrderInputKeyDown(event)"
-                   onfocus="onOrderSearchInput()"
-                   placeholder="ابدأ بكتابة اسم الصنف..."
-                   class="w-full p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"
-                   autocomplete="off">
-
-            <!-- Autocomplete Prediction Dropdown -->
-            <div id="autocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto divide-y divide-slate-100">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">الكمية المطلوبة</label>
-            <input type="number" id="orderQtyInput" min="1" value="1" placeholder="1" class="w-full p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm font-bold focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
-          </div>
-
-          <button onclick="manualAddNewItem()" class="bg-slate-800 hover:bg-slate-700 text-white p-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>إضافة صنف جديد</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Print Header (Visible only in PDF/Print) -->
-      <div class="hidden print-header-box">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">طلبية شراء أصناف (مرتبة حسب المورد)</h2>
-          <p class="text-xs text-slate-700">صيدلية أسطول الدواء المركزية</p>
-        </div>
-        <div class="text-left text-xs font-bold text-slate-900 space-y-0.5">
-          <div>رقم الطلبية: <span id="printOrderNumber" class="font-black"></span></div>
-          <div>التاريخ: <span id="printOrderDate"></span></div>
-        </div>
-      </div>
-
-      <!-- Unified Order Table Grouped by Supplier -->
-      <div id="ordersContainer" class="print-full">
-        <!-- Rendered dynamically as a single unified table -->
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    // ==================== HIGH-PERFORMANCE INDEXEDDB ENGINE ====================
-    const IDB_NAME = 'SmartPharmacyProcurementDB';
-    const IDB_VERSION = 1;
-    let idb = null;
-
-    let itemsArray = [];
-    let itemsMap = new Map();
-    let uniqueNamesList = [];
-    let currentOrder = JSON.parse(localStorage.getItem('smart_current_order') || '[]');
-    let orderCounter = parseInt(localStorage.getItem('smart_purchases_order_seq') || '1');
-    let activeTab = 'db';
-
-    let dbPage = 1;
-    const DB_PAGE_SIZE = 100;
-    let dbSearchTimer = null;
-    let orderSearchTimer = null;
-    let currentPredictions = [];
-    let activePredictionIdx = -1;
-
-    function normalizeAr(str) {
-      if (str === null || str === undefined) return '';
-      return String(str).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-    }
-
-    function rebuildNamePredictionsIndex() {
-      const seen = new Set();
-      const list = [];
-      for (let i = 0; i < itemsArray.length; i++) {
-        const it = itemsArray[i];
-        const normFull = `${it.normName}|||${normalizeAr(it.unit)}`;
-        if (!seen.has(normFull)) {
-          seen.add(normFull);
-          list.push({
-            key: it.key,
-            name: it.name,
-            normName: it.normName,
-            unit: it.unit,
-            minPrice: it.minPrice,
-            bestSupplier: it.bestSupplier,
-            orderCount: it.orderCount
-          });
-        }
-      }
-      uniqueNamesList = list;
-    }
-
-    function openIndexedDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains('items')) {
-            db.createObjectStore('items', { keyPath: 'key' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function loadAllItemsFromIDB() {
-      return new Promise((resolve, reject) => {
-        const tx = idb.transaction('items', 'readonly');
-        const store = tx.objectStore('items');
-        const req = store.getAll();
-        req.onsuccess = () => {
-          const list = req.result || [];
-          itemsMap.clear();
-          for (let i = 0; i < list.length; i++) {
-            const it = list[i];
-            if (!it.normName) it.normName = normalizeAr(it.name);
-            itemsMap.set(it.key, it);
-          }
-          itemsArray = list;
-          rebuildNamePredictionsIndex();
-          document.getElementById('dbCountBadge').textContent = itemsArray.length.toLocaleString('en-US');
-          resolve();
-        };
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function saveItemsBatchToIDB(records) {
-      return new Promise((resolve, reject) => {
-        const tx = idb.transaction('items', 'readwrite');
-        const store = tx.objectStore('items');
-        for (let i = 0; i < records.length; i++) {
-          store.put(records[i]);
-        }
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function clearIDBStore() {
-      return new Promise((resolve, reject) => {
-        const tx = idb.transaction('items', 'readwrite');
-        tx.objectStore('items').clear();
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function migrateLegacyStorage() {
-      const legacyRaw = localStorage.getItem('smart_purchases_db');
-      if (legacyRaw) {
-        try {
-          const legacyObj = JSON.parse(legacyRaw);
-          const keys = Object.keys(legacyObj);
-          if (keys.length > 0) {
-            const batch = keys.map(k => ({
-              key: k,
-              ...legacyObj[k],
-              normName: normalizeAr(legacyObj[k].name)
-            }));
-            await saveItemsBatchToIDB(batch);
-          }
-          localStorage.removeItem('smart_purchases_db');
-        } catch (e) {
-          console.error(e);
-        }
-      }
-    }
-
-    function saveOrderState() {
-      localStorage.setItem('smart_current_order', JSON.stringify(currentOrder));
-      localStorage.setItem('smart_purchases_order_seq', orderCounter.toString());
-    }
-
-    function updateOrderNumberDisplay() {
-      const num = `ORD-${String(orderCounter).padStart(3, '0')}`;
-      document.getElementById('orderNumberDisplay').textContent = num;
-      document.getElementById('printOrderNumber').textContent = num;
-    }
-
-    function startNewOrder() {
-      if (currentOrder.length > 0 && !confirm('هل تريد حفظ رقم الطلبية والبدء بطلبية جديدة فارغة؟')) return;
-      orderCounter += 1;
-      currentOrder = [];
-      saveOrderState();
-      updateOrderNumberDisplay();
-      renderOrderTable();
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      document.getElementById('viewDb').classList.toggle('hidden', tab !== 'db');
-      document.getElementById('viewOrder').classList.toggle('hidden', tab !== 'order');
-      
-      document.getElementById('navDbTab').className = tab === 'db'
-        ? 'bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm'
-        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition border border-slate-700';
-
-      document.getElementById('navOrderTab').className = tab === 'order'
-        ? 'bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm'
-        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition border border-slate-700';
-
-      if (tab === 'db') renderDbTable();
-      if (tab === 'order') renderOrderTable();
-    }
-
-    document.addEventListener('click', (e) => {
-      const inp = document.getElementById('orderItemInput');
-      const drop = document.getElementById('autocompleteDropdown');
-      if (inp && drop && !inp.contains(e.target) && !drop.contains(e.target)) {
-        drop.classList.add('hidden');
-      }
-    });
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      const today = new Date().toLocaleDateString('ar-SA');
-      document.getElementById('orderDateDisplay').textContent = today;
-      document.getElementById('printOrderDate').textContent = today;
-      updateOrderNumberDisplay();
-      lucide.createIcons();
-
-      try {
-        idb = await openIndexedDB();
-        await migrateLegacyStorage();
-        await loadAllItemsFromIDB();
-        switchTab('db');
-      } catch (err) {
-        console.error('IndexedDB Error:', err);
-        alert('تعذر تهيئة قاعدة البيانات السريعة في المتصفح.');
-      }
-    });
-
-    // ==================== FAST EXCEL IMPORT (MODERN SOFT + STANDARD) ====================
-    async function importExcelFile(e) {
-      const files = Array.from(e.target.files);
-      if (!files.length) return;
-
-      const statusEl = document.getElementById('importStatus');
-      statusEl.classList.remove('hidden');
-      statusEl.textContent = 'جاري قراءة ومعالجة الملفات... يرجى الانتظار.';
-
-      let totalImported = 0;
-      const modifiedKeys = new Set();
-
-      for (const file of files) {
-        try {
-          const buffer = await file.arrayBuffer();
-          const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' });
-
-          workbook.SheetNames.forEach(sheetName => {
-            const worksheet = workbook.Sheets[sheetName];
-            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-            let currentSupplier = 'مورد غير محدد';
-            let inTable = false;
-            let idxItem = -1, idxPrice = -1, idxUnit = -1, idxSupplier = -1;
-
-            for (let i = 0; i < rows.length; i++) {
-              const row = rows[i];
-              if (!row || row.every(c => String(c).trim() === '')) continue;
-
-              const normRow = row.map(c => normalizeAr(c));
-
-              const addrIdx = normRow.findIndex(c => c.includes('العنوان'));
-              if (addrIdx !== -1 && !inTable) {
-                for (let c = addrIdx + 1; c < row.length; c++) {
-                  const val = String(row[c]).trim();
-                  const nVal = normalizeAr(val);
-                  if (val && !nVal.includes('ملاحظات') && !nVal.includes('ت:') && !nVal.includes('فاكس')) {
-                    currentSupplier = val;
-                    break;
-                  }
-                }
-              }
-
-              const foundItem = normRow.findIndex(h => h.includes('اسم الصنف') || h.includes('الصنف') || h === 'item' || h === 'name');
-              const foundPrice = normRow.findIndex(h => h.includes('السعر') || h.includes('سعر') || h === 'price' || h === 'cost');
-
-              if (foundItem !== -1 && foundPrice !== -1) {
-                idxItem = foundItem;
-                idxPrice = foundPrice;
-                idxUnit = normRow.findIndex(h => h.includes('الوحدة') || h.includes('الوحده') || h.includes('unit'));
-                idxSupplier = normRow.findIndex(h => h.includes('المورد') || h.includes('مورد') || h.includes('supplier'));
-                inTable = true;
-                continue;
-              }
-
-              if (inTable) {
-                const isEnd = normRow.some(c =>
-                  c.includes('الإجمالي') || c.includes('إلإجمالي') || c.includes('الاجمالي') ||
-                  c.includes('المستلم') || c.includes('رقم الفاتورة') || c.includes('مودرن سوفت')
-                );
-                if (isEnd) {
-                  inTable = false;
-                  continue;
-                }
-
-                const rawItem = row[idxItem];
-                const rawPrice = row[idxPrice];
-                if (!rawItem || rawPrice === '' || rawPrice === null || rawPrice === undefined) continue;
-
-                const itemName = String(rawItem).trim();
-                const price = parseFloat(String(rawPrice).replace(/,/g, ''));
-                if (!itemName || isNaN(price) || price <= 0) continue;
-
-                let unit = 'أساسي';
-                if (idxUnit !== -1) {
-                  const uVal = String(row[idxUnit] || '').trim() ||
-                               String(row[idxUnit + 1] || '').trim() ||
-                               String(row[idxUnit - 1] || '').trim();
-                  if (uVal && isNaN(Number(uVal))) unit = uVal;
-                }
-
-                const supplier = (idxSupplier !== -1 && String(row[idxSupplier]).trim())
-                  ? String(row[idxSupplier]).trim()
-                  : currentSupplier;
-
-                const compositeKey = `${itemName}|||${unit}`;
-                let item = itemsMap.get(compositeKey);
-
-                if (!item) {
-                  item = {
-                    key: compositeKey,
-                    name: itemName,
-                    normName: normalizeAr(itemName),
-                    unit: unit,
-                    minPrice: price,
-                    bestSupplier: supplier,
-                    orderCount: 1,
-                    lastRecordedPrice: price,
-                    suppliers: {
-                      [supplier]: { minPrice: price, lastPrice: price, count: 1 }
-                    }
-                  };
-                  itemsMap.set(compositeKey, item);
-                } else {
-                  if (!item.suppliers) item.suppliers = {};
-                  item.orderCount += 1;
-                  item.lastRecordedPrice = price;
-
-                  if (!item.suppliers[supplier]) {
-                    item.suppliers[supplier] = { minPrice: price, lastPrice: price, count: 1 };
-                  } else {
-                    item.suppliers[supplier].count += 1;
-                    item.suppliers[supplier].lastPrice = price;
-                    if (price < item.suppliers[supplier].minPrice) {
-                      item.suppliers[supplier].minPrice = price;
-                    }
-                  }
-
-                  if (price < item.minPrice) {
-                    item.minPrice = price;
-                    item.bestSupplier = supplier;
-                  }
-                }
-                modifiedKeys.add(compositeKey);
-                totalImported++;
-              }
-            }
-          });
-        } catch (err) {
-          console.error(err);
-          alert('حدث خطأ أثناء قراءة الملف: ' + file.name);
-        }
-      }
-
-      statusEl.textContent = `جاري حفظ ${modifiedKeys.size.toLocaleString('en-US')} صنف في قاعدة البيانات...`;
-      const recordsToSave = Array.from(modifiedKeys).map(k => itemsMap.get(k));
-      await saveItemsBatchToIDB(recordsToSave);
-
-      itemsArray = Array.from(itemsMap.values());
-      rebuildNamePredictionsIndex();
-      document.getElementById('dbCountBadge').textContent = itemsArray.length.toLocaleString('en-US');
-
-      statusEl.classList.add('hidden');
-      e.target.value = '';
-      dbPage = 1;
-      if (activeTab === 'db') renderDbTable();
-      alert(`تمت معالجة واستيراد ${totalImported.toLocaleString('en-US')} حركة صنف بنجاح! إجمالي الأصناف الآن: ${itemsArray.length.toLocaleString('en-US')}`);
-    }
-
-    // ==================== PAGINATED DATABASE TABLE ====================
-    function onDbSearchInput() {
-      clearTimeout(dbSearchTimer);
-      dbSearchTimer = setTimeout(() => {
-        dbPage = 1;
-        renderDbTable();
-      }, 150);
-    }
-
-    function changeDbPage(newPage) {
-      dbPage = newPage;
-      renderDbTable();
-    }
-
-    function renderDbTable() {
-      const q = normalizeAr(document.getElementById('dbSearch').value);
-      const tbody = document.getElementById('dbTableBody');
-      const pagEl = document.getElementById('dbPagination');
-
-      let filtered = itemsArray;
-      if (q) {
-        filtered = itemsArray.filter(it =>
-          it.normName.includes(q) || normalizeAr(it.bestSupplier).includes(q)
-        );
-      }
-
-      const total = filtered.length;
-      const totalPages = Math.max(1, Math.ceil(total / DB_PAGE_SIZE));
-      if (dbPage > totalPages) dbPage = totalPages;
-
-      const start = (dbPage - 1) * DB_PAGE_SIZE;
-      const slice = filtered.slice(start, start + DB_PAGE_SIZE);
-
-      let html = '';
-      for (let i = 0; i < slice.length; i++) {
-        const item = slice[i];
-        const supCount = item.suppliers ? Object.keys(item.suppliers).length : 1;
-        html += `
-          <tr class="hover:bg-sky-50/40 transition">
-            <td class="p-3 font-bold text-slate-500">${start + i + 1}</td>
-            <td class="p-3 font-extrabold text-slate-900">${item.name}</td>
-            <td class="p-3"><span class="bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-md text-xs font-bold">${item.unit}</span></td>
-            <td class="p-3 text-emerald-700 font-black">${item.minPrice.toFixed(2)}</td>
-            <td class="p-3"><span class="text-sky-800 font-bold">${item.bestSupplier}</span></td>
-            <td class="p-3 text-center"><span class="bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full text-xs font-bold">${supCount}</span></td>
-            <td class="p-3 text-center"><span class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-bold">${item.orderCount}×</span></td>
-            <td class="p-3 text-slate-500 font-medium">${item.lastRecordedPrice.toFixed(2)}</td>
-          </tr>
-        `;
-      }
-      tbody.innerHTML = html || `<tr><td colspan="8" class="p-8 text-center text-slate-400">لا توجد أصناف مطابقة للعرض</td></tr>`;
-
-      pagEl.innerHTML = `
-        <div>عرض <b>${total === 0 ? 0 : start + 1}</b> إلى <b>${Math.min(start + DB_PAGE_SIZE, total)}</b> من أصل <b>${total.toLocaleString('en-US')}</b> صنف</div>
-        <div class="flex items-center gap-2">
-          <button onclick="changeDbPage(${dbPage - 1})" ${dbPage <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold">السابق</button>
-          <span class="font-bold text-slate-700">صفحة ${dbPage} من ${totalPages}</span>
-          <button onclick="changeDbPage(${dbPage + 1})" ${dbPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold">التالي</button>
-        </div>
-      `;
-    }
-
-    async function clearDatabase() {
-      if (confirm('هل أنت متأكد من مسح جميع بيانات الأصناف والأسعار؟')) {
-        await clearIDBStore();
-        itemsArray = [];
-        itemsMap.clear();
-        uniqueNamesList = [];
-        currentOrder = [];
-        orderCounter = 1;
-        saveOrderState();
-        document.getElementById('dbCountBadge').textContent = '0';
-        updateOrderNumberDisplay();
-        renderDbTable();
-        alert('تم مسح البيانات بنجاح.');
-      }
-    }
-
-    // ==================== AUTOCOMPLETE + PURCHASE OPTIONS ABOVE INPUT ====================
-    function closeOptionsBox() {
-      document.getElementById('purchaseOptionsBox').classList.add('hidden');
-    }
-
-    function hideAutocomplete() {
-      document.getElementById('autocompleteDropdown').classList.add('hidden');
-      activePredictionIdx = -1;
-    }
-
-    function onOrderSearchInput() {
-      clearTimeout(orderSearchTimer);
-      orderSearchTimer = setTimeout(() => {
-        renderAutocompletePredictions();
-        showPurchaseOptions();
-      }, 70);
-    }
-
-    function renderAutocompletePredictions() {
-      const q = normalizeAr(document.getElementById('orderItemInput').value);
-      const drop = document.getElementById('autocompleteDropdown');
-
-      if (!q || q.length < 1) {
-        hideAutocomplete();
-        return;
-      }
-
-      const prefixMatches = [];
-      const subMatches = [];
-
-      for (let i = 0; i < uniqueNamesList.length; i++) {
-        const entry = uniqueNamesList[i];
-        if (entry.normName.startsWith(q)) {
-          prefixMatches.push(entry);
-        } else if (entry.normName.includes(q)) {
-          subMatches.push(entry);
-        }
-        if (prefixMatches.length >= 15 && subMatches.length >= 15) break;
-      }
-
-      currentPredictions = prefixMatches.concat(subMatches).slice(0, 15);
-      activePredictionIdx = -1;
-
-      if (currentPredictions.length === 0) {
-        hideAutocomplete();
-        return;
-      }
-
-      drop.innerHTML = currentPredictions.map((p, idx) => `
-        <button type="button"
-                onclick="selectPrediction(${idx})"
-                class="w-full text-right px-3.5 py-2.5 hover:bg-sky-50 flex items-center justify-between gap-2 text-xs transition ${idx === activePredictionIdx ? 'bg-sky-100' : ''}">
-          <div class="min-w-0">
-            <span class="font-extrabold text-slate-900">${p.name}</span>
-            <span class="mr-1.5 bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] font-bold">${p.unit}</span>
-          </div>
-          <div class="text-left shrink-0 flex items-center gap-2">
-            <span class="text-emerald-700 font-black">${p.minPrice.toFixed(2)}</span>
-            <span class="text-sky-700 font-bold text-[11px]">(${p.bestSupplier})</span>
-          </div>
-        </button>
-      `).join('');
-
-      drop.classList.remove('hidden');
-    }
-
-    function selectPrediction(idx) {
-      const pred = currentPredictions[idx];
-      if (!pred) return;
-      document.getElementById('orderItemInput').value = pred.name;
-      hideAutocomplete();
-      showPurchaseOptions(pred.name);
-    }
-
-    function onOrderInputKeyDown(e) {
-      const drop = document.getElementById('autocompleteDropdown');
-      if (drop.classList.contains('hidden') || currentPredictions.length === 0) return;
-
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        activePredictionIdx = (activePredictionIdx + 1) % currentPredictions.length;
-        renderAutocompletePredictions();
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        activePredictionIdx = (activePredictionIdx - 1 + currentPredictions.length) % currentPredictions.length;
-        renderAutocompletePredictions();
-      } else if (e.key === 'Enter' && activePredictionIdx >= 0) {
-        e.preventDefault();
-        selectPrediction(activePredictionIdx);
-      } else if (e.key === 'Escape') {
-        hideAutocomplete();
-      }
-    }
-
-    function showPurchaseOptions(overrideQuery) {
-      const rawVal = overrideQuery !== undefined ? overrideQuery : document.getElementById('orderItemInput').value;
-      const q = normalizeAr(rawVal);
-      const box = document.getElementById('purchaseOptionsBox');
-      const list = document.getElementById('purchaseOptionsList');
-
-      if (!q || q.length < 1) {
-        box.classList.add('hidden');
-        return;
-      }
-
-      const allOffers = [];
-      let matchedItems = 0;
-
-      for (let i = 0; i < itemsArray.length; i++) {
-        const item = itemsArray[i];
-        if (item.normName.includes(q)) {
-          matchedItems++;
-          const suppliers = item.suppliers || {
-            [item.bestSupplier]: { minPrice: item.minPrice, lastPrice: item.lastRecordedPrice, count: item.orderCount }
-          };
-          const supKeys = Object.keys(suppliers);
-          for (let j = 0; j < supKeys.length; j++) {
-            const supName = supKeys[j];
-            const supData = suppliers[supName];
-            allOffers.push({
-              key: item.key,
-              name: item.name,
-              unit: item.unit,
-              supplier: supName,
-              price: supData.minPrice,
-              count: supData.count,
-              isLowestForItem: supData.minPrice === item.minPrice
-            });
-          }
-          if (matchedItems >= 60) break;
-        }
-      }
-
-      if (allOffers.length === 0) {
-        list.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-3">لا توجد خيارات مسجلة لهذا الاسم. اضغط على "إضافة صنف جديد".</div>`;
-        box.classList.remove('hidden');
-        return;
-      }
-
-      allOffers.sort((a, b) => a.price - b.price);
-
-      list.innerHTML = allOffers.slice(0, 30).map(offer => `
-        <div class="p-2.5 rounded-xl border ${offer.isLowestForItem ? 'border-emerald-400 bg-emerald-50/80' : 'border-slate-200 bg-slate-50/80'} flex items-center justify-between gap-2 hover:shadow-sm transition">
-          <div class="space-y-0.5 min-w-0">
-            <div class="font-extrabold text-slate-900 text-xs flex items-center gap-1 flex-wrap">
-              <span class="truncate">${offer.name}</span>
-              <span class="bg-white text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded text-[10px]">${offer.unit}</span>
-              ${offer.isLowestForItem ? '<span class="bg-emerald-600 text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold">أقل سعر ★</span>' : ''}
-            </div>
-            <div class="text-[11px] text-slate-600 flex items-center gap-2 flex-wrap">
-              <span>المورد: <strong class="text-sky-800">${offer.supplier}</strong></span>
-              <span>السعر: <strong class="text-emerald-700 text-xs font-black">${offer.price.toFixed(2)}</strong></span>
-              <span class="text-slate-400">(${offer.count}×)</span>
-            </div>
-          </div>
-          <button onclick="selectOfferAndAdd('${offer.key.replace(/'/g, "\\'")}', '${offer.supplier.replace(/'/g, "\\'")}', ${offer.price})"
-                  class="${offer.isLowestForItem ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-sky-600 hover:bg-sky-500'} text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition shadow-sm">
-            اختيار
-          </button>
-        </div>
-      `).join('');
-
-      box.classList.remove('hidden');
-    }
-
-    function selectOfferAndAdd(key, supplier, price) {
-      const qty = parseInt(document.getElementById('orderQtyInput').value);
-      if (isNaN(qty) || qty <= 0) {
-        alert('يرجى إدخال كمية صحيحة أكبر من صفر.');
-        return;
-      }
-
-      const item = itemsMap.get(key);
-      if (!item) return;
-
-      const orderId = `${key}|||${supplier}|||${price}`;
-      const existingIdx = currentOrder.findIndex(o => o.id === orderId);
-
-      if (existingIdx > -1) {
-        currentOrder[existingIdx].qty += qty;
-      } else {
-        currentOrder.push({
-          id: orderId,
-          name: item.name,
-          unit: item.unit,
-          supplier: supplier,
-          price: price,
-          qty: qty
-        });
-      }
-
-      saveOrderState();
-      document.getElementById('orderItemInput').value = '';
-      document.getElementById('orderQtyInput').value = '1';
-      hideAutocomplete();
-      closeOptionsBox();
-      document.getElementById('orderItemInput').focus();
-      renderOrderTable();
-    }
-
-    function manualAddNewItem() {
-      const inputVal = document.getElementById('orderItemInput').value.trim();
-      const qty = parseInt(document.getElementById('orderQtyInput').value);
-
-      if (!inputVal || isNaN(qty) || qty <= 0) {
-        alert('يرجى كتابة اسم الصنف وإدخال كمية أكبر من صفر.');
-        return;
-      }
-
-      const orderId = `NEW|||${inputVal}|||غير محدد|||0`;
-      const existingIdx = currentOrder.findIndex(o => o.id === orderId);
-
-      if (existingIdx > -1) {
-        currentOrder[existingIdx].qty += qty;
-      } else {
-        currentOrder.push({
-          id: orderId,
-          name: inputVal,
-          unit: 'افتراضي',
-          supplier: 'غير محدد',
-          price: 0,
-          qty: qty
-        });
-      }
-
-      saveOrderState();
-      document.getElementById('orderItemInput').value = '';
-      document.getElementById('orderQtyInput').value = '1';
-      hideAutocomplete();
-      closeOptionsBox();
-      document.getElementById('orderItemInput').focus();
-      renderOrderTable();
-    }
-
-    function removeItemFromOrder(id) {
-      currentOrder = currentOrder.filter(o => o.id !== id);
-      saveOrderState();
-      renderOrderTable();
-    }
-
-    // ==================== UNIFIED FULL-PAGE PRINTABLE TABLE ====================
-    function renderOrderTable() {
-      const container = document.getElementById('ordersContainer');
-
-      if (currentOrder.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white p-12 text-center rounded-2xl shadow-sm border border-slate-200/80 text-slate-400 space-y-2">
-            <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto text-slate-300"></i>
-            <p class="font-bold text-lg text-slate-600">الطلبية الحالية فارغة</p>
-            <p class="text-xs">اكتب اسم أي صنف أعلاه لعرض التوقعات وخيارات أسعار الشراء.</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      const grouped = new Map();
-      currentOrder.forEach(ord => {
-        const sup = ord.supplier || 'غير محدد';
-        if (!grouped.has(sup)) grouped.set(sup, []);
-        grouped.get(sup).push(ord);
-      });
-
-      const sortedSuppliers = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b, 'ar'));
-
-      let tableRows = '';
-      let globalIndex = 1;
-      let grandTotalUnits = 0;
-      let grandTotalAmount = 0;
-
-      sortedSuppliers.forEach((supplier, supIdx) => {
-        const items = grouped.get(supplier);
-        let supUnits = 0;
-        let supTotal = 0;
-
-        tableRows += `
-          <tr class="supplier-group-row bg-sky-50 text-sky-950 font-extrabold">
-            <td colspan="8" class="p-2.5 text-right border-t-2 border-sky-200">
-              ${supIdx + 1}. المورد: ${supplier} (${items.length} أصناف)
-            </td>
-          </tr>
-        `;
-
-        items.forEach(ord => {
-          const lineTotal = ord.qty * ord.price;
-          supUnits += ord.qty;
-          supTotal += lineTotal;
-          grandTotalUnits += ord.qty;
-          grandTotalAmount += lineTotal;
-
-          tableRows += `
-            <tr class="hover:bg-slate-50/80 border-b border-slate-100">
-              <td class="p-2.5 text-center font-bold text-slate-500">${globalIndex++}</td>
-              <td class="p-2.5 font-bold text-sky-800">${supplier}</td>
-              <td class="p-2.5 font-extrabold text-slate-900">${ord.name}</td>
-              <td class="p-2.5 text-center text-slate-700 font-medium">${ord.unit}</td>
-              <td class="p-2.5 text-center font-extrabold text-sky-700">${ord.qty}</td>
-              <td class="p-2.5 text-center font-black text-emerald-700">${ord.price.toFixed(2)}</td>
-              <td class="p-2.5 text-center font-extrabold text-slate-900">${lineTotal.toFixed(2)}</td>
-              <td class="p-2.5 text-center no-print">
-                <button onclick="removeItemFromOrder('${ord.id.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 p-1 rounded hover:bg-rose-50 transition" title="حذف">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </td>
-            </tr>
-          `;
-        });
-
-        tableRows += `
-          <tr class="supplier-subtotal-row bg-emerald-50/60 text-xs font-extrabold text-emerald-950 border-b-2 border-slate-200">
-            <td colspan="4" class="p-2 text-left">إجمالي المورد (${supplier}):</td>
-            <td class="p-2 text-center text-sky-900">${supUnits} وحدة</td>
-            <td class="p-2 text-center">—</td>
-            <td class="p-2 text-center text-emerald-800 text-sm font-black">${supTotal.toFixed(2)}</td>
-            <td class="no-print"></td>
-          </tr>
-        `;
-      });
-
-      container.innerHTML = `
-        <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200/80 print-full">
-          <div class="overflow-x-auto">
-            <table class="unified-order-table w-full text-right text-sm border-collapse">
-              <thead>
-                <tr class="bg-slate-900 text-white font-bold">
-                  <th class="p-3 text-center w-10">#</th>
-                  <th class="p-3">المورد</th>
-                  <th class="p-3">اسم الصنف</th>
-                  <th class="p-3 text-center">الوحدة</th>
-                  <th class="p-3 text-center">الكمية</th>
-                  <th class="p-3 text-center">سعر الشراء</th>
-                  <th class="p-3 text-center">الإجمالي</th>
-                  <th class="p-3 text-center no-print w-12">حذف</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${tableRows}
-              </tbody>
-              <tfoot>
-                <tr class="bg-slate-900 text-white font-extrabold text-sm">
-                  <td colspan="3" class="p-3 text-right">الإجمالي العام للطلبية (${sortedSuppliers.length} موردين | ${currentOrder.length} أصناف)</td>
-                  <td class="p-3 text-center">—</td>
-                  <td class="p-3 text-center text-cyan-300">${grandTotalUnits} وحدة</td>
-                  <td class="p-3 text-center">—</td>
-                  <td class="p-3 text-center text-emerald-400 text-base">${grandTotalAmount.toFixed(2)}</td>
-                  <td class="no-print"></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      `;
-
-      lucide.createIcons();
-    }
-  </script>
+<body class="min-h-screen">
+<header class="no-print sticky top-0 z-40 bg-slate-900 text-white shadow-lg">
+ <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <div><h1 class="font-black text-lg">نظام إدارة الأصناف والطلبيات الذكي</h1><p class="text-xs text-slate-300">IndexedDB • بحث سريع • دعم قواعد بيانات كبيرة</p></div>
+  <div class="flex gap-2">
+   <button id="navDbTab" class="btn btn-primary" onclick="switchTab('db')">قاعدة الأصناف <span id="dbCountBadge">0</span></button>
+   <button id="navOrderTab" class="btn btn-light" onclick="switchTab('order')">طلبية الشراء</button>
+  </div>
+ </div>
+</header>
+<main class="max-w-7xl mx-auto p-3 sm:p-5 space-y-5">
+<section id="viewDb" class="panel p-4 sm:p-5 space-y-4">
+ <div class="flex flex-wrap justify-between items-center gap-3">
+  <div><h2 class="font-black text-lg">قاعدة بيانات الأصناف والأسعار التاريخية</h2><p class="text-xs text-slate-500 mt-1">استيراد فواتير Excel وتخزينها محلياً في IndexedDB</p></div>
+  <div class="flex gap-2 flex-wrap">
+   <label class="btn btn-green cursor-pointer">استيراد Excel<input id="excelInput" type="file" accept=".xlsx,.xls" multiple hidden></label>
+   <button class="btn bg-rose-50 text-rose-700 border border-rose-200" onclick="clearDatabase()">مسح قاعدة البيانات</button>
+  </div>
+ </div>
+ <div id="importStatus" class="hidden rounded-lg bg-sky-50 border border-sky-200 p-3 text-sm text-sky-900"></div>
+ <input id="dbSearch" class="field" placeholder="ابحث باسم الصنف أو المورد..." autocomplete="off">
+ <div class="overflow-x-auto border border-slate-200 rounded-xl">
+  <table class="text-sm"><thead><tr><th>#</th><th>اسم الصنف</th><th>الوحدة</th><th>أقل سعر شراء</th><th>المورد الأقل سعراً</th><th>عدد الموردين</th><th>مرات الطلب</th><th>آخر سعر</th></tr></thead><tbody id="dbTableBody"></tbody></table>
+ </div>
+ <div id="dbPagination" class="flex flex-wrap justify-between items-center gap-3 text-xs"></div>
+</section>
+
+<section id="viewOrder" class="hidden space-y-4">
+ <div class="panel p-4 flex flex-wrap justify-between items-center gap-3 no-print">
+  <div class="flex items-center gap-5">
+   <div class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-2"><span class="block text-xs text-sky-700">رقم الطلبية</span><strong id="orderNumberDisplay" class="text-xl">ORD-001</strong></div>
+   <div><span class="block text-xs text-slate-500">التاريخ</span><strong id="orderDateDisplay"></strong></div>
+  </div>
+  <div class="flex gap-2"><button class="btn btn-green" onclick="startNewOrder()">طلبية جديدة</button><button class="btn btn-dark" onclick="preparePrint()">طباعة / PDF</button></div>
+ </div>
+
+ <div class="panel p-4 sm:p-5 space-y-4 no-print">
+  <h3 class="font-black text-slate-900">إضافة صنف إلى الطلبية</h3>
+  <!-- تظهر عروض الأسعار أعلى حقل اسم الصنف مباشرة -->
+  <div id="purchaseOptionsBox" class="hidden space-y-2">
+   <div class="flex justify-between items-center"><strong class="text-sm text-emerald-800">خيارات أسعار الشراء — مرتبة من الأقل سعراً</strong><button class="text-xs text-slate-500" onclick="closeOptionsBox()">إغلاق ×</button></div>
+   <div id="purchaseOptionsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 max-h-72 overflow-y-auto"></div>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+   <div class="sm:col-span-2 relative">
+    <label class="block text-xs font-bold mb-1">اسم الصنف — اكتب حرفاً أو أكثر</label>
+    <input id="orderItemInput" class="field" placeholder="ابدأ بكتابة اسم الصنف..." autocomplete="off">
+    <div id="autocompleteDropdown" class="hidden"></div>
+   </div>
+   <div><label class="block text-xs font-bold mb-1">الكمية المطلوبة</label><input id="orderQtyInput" type="number" min="1" value="1" class="field"></div>
+   <button class="btn btn-dark" onclick="manualAddNewItem()">إضافة صنف جديد</button>
+  </div>
+  <p class="text-xs text-slate-500">استخدم ↑ و↓ للتنقل بين الاقتراحات، وEnter للاختيار، أو انقر على الصنف مباشرة.</p>
+ </div>
+
+ <div class="print-header-box hidden">
+  <div><strong>طلبية شراء أصناف</strong><div class="text-xs">صيدلية أسطول الدواء المركزية</div></div>
+  <div class="text-left text-xs"><div>رقم الطلبية: <strong id="printOrderNumber"></strong></div><div>التاريخ: <span id="printOrderDate"></span></div></div>
+ </div>
+ <div id="ordersContainer"></div>
+</section>
+</main>
+
+<script>
+'use strict';
+const DB_NAME='SmartPharmacyProcurementDB', DB_VERSION=2, PAGE_SIZE=100, MAX_SUGGESTIONS=30, MAX_OFFERS=30;
+let idb, itemsArray=[], itemsMap=new Map(), uniqueNamesList=[], currentOrder=readJSON('smart_current_order',[]), orderCounter=Number(localStorage.getItem('smart_purchases_order_seq')||1), activeTab='db';
+let dbPage=1, dbTimer, orderTimer, currentPredictions=[], activePredictionIdx=-1;
+
+function readJSON(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
+function norm(s){return String(s??'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/\u0640/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const db=r.result;let st;if(!db.objectStoreNames.contains('items'))st=db.createObjectStore('items',{keyPath:'key'});else st=r.transaction.objectStore('items');if(!st.indexNames.contains('normName'))st.createIndex('normName','normName',{unique:false});if(!st.indexNames.contains('bestSupplier'))st.createIndex('bestSupplier','bestSupplier',{unique:false})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function idbWrite(records,clear=false){return new Promise((resolve,reject)=>{const tx=idb.transaction('items','readwrite'),st=tx.objectStore('items');if(clear)st.clear();for(const x of records)st.put(x);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+function idbLoadAll(){return new Promise((resolve,reject)=>{const r=idb.transaction('items','readonly').objectStore('items').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+async function migrateLegacy(){const raw=localStorage.getItem('smart_purchases_db');if(!raw)return;try{const old=JSON.parse(raw),records=Object.entries(old).map(([key,v])=>({...v,key,normName:norm(v.name)}));for(let i=0;i<records.length;i+=1000)await idbWrite(records.slice(i,i+1000));localStorage.removeItem('smart_purchases_db')}catch(e){console.error('Migration failed',e)}}
+function rebuildIndexes(){itemsMap=new Map(itemsArray.map(x=>[x.key,x]));const unique=new Map();for(const it of itemsArray){const k=it.normName+'|||'+norm(it.unit);if(!unique.has(k))unique.set(k,{key:it.key,name:it.name,normName:it.normName,unit:it.unit,minPrice:it.minPrice,bestSupplier:it.bestSupplier,orderCount:it.orderCount})}uniqueNamesList=[...unique.values()];document.getElementById('dbCountBadge').textContent=itemsArray.length.toLocaleString('en-US')}
+function saveOrder(){localStorage.setItem('smart_current_order',JSON.stringify(currentOrder));localStorage.setItem('smart_purchases_order_seq',String(orderCounter))}
+function updateOrderNo(){const n='ORD-'+String(orderCounter).padStart(3,'0');document.getElementById('orderNumberDisplay').textContent=n;document.getElementById('printOrderNumber').textContent=n}
+function setDate(){const d=new Date().toLocaleDateString('ar-SA');document.getElementById('orderDateDisplay').textContent=d;document.getElementById('printOrderDate').textContent=d}
+async function init(){try{idb=await openDB();await migrateLegacy();itemsArray=await idbLoadAll();itemsArray.forEach(x=>{x.normName=x.normName||norm(x.name);x.suppliers=x.suppliers||{[x.bestSupplier||'غير محدد']:{minPrice:x.minPrice,lastPrice:x.lastRecordedPrice,count:x.orderCount||1}}});rebuildIndexes();setDate();updateOrderNo();renderDbTable();renderOrderTable()}catch(e){console.error(e);alert('تعذر فتح قاعدة البيانات المحلية. تأكد من استخدام متصفح حديث ومساحة تخزين كافية.')}}
+document.addEventListener('DOMContentLoaded',init);
+
+function switchTab(tab){activeTab=tab;document.getElementById('viewDb').classList.toggle('hidden',tab!=='db');document.getElementById('viewOrder').classList.toggle('hidden',tab!=='order');document.getElementById('navDbTab').className='btn '+(tab==='db'?'btn-primary':'btn-light');document.getElementById('navOrderTab').className='btn '+(tab==='order'?'btn-primary':'btn-light');if(tab==='db')renderDbTable();else renderOrderTable()}
+document.getElementById('dbSearch').addEventListener('input',()=>{clearTimeout(dbTimer);dbTimer=setTimeout(()=>{dbPage=1;renderDbTable()},180)});
+function renderDbTable(){const q=norm(document.getElementById('dbSearch').value);let filtered=q?itemsArray.filter(x=>x.normName.includes(q)||norm(x.bestSupplier).includes(q)):itemsArray;const total=filtered.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));dbPage=Math.min(dbPage,pages);const start=(dbPage-1)*PAGE_SIZE,rows=filtered.slice(start,start+PAGE_SIZE);document.getElementById('dbTableBody').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${start+i+1}</td><td class="font-bold">${esc(x.name)}</td><td>${esc(x.unit)}</td><td class="font-bold text-emerald-700">${money(x.minPrice)}</td><td>${esc(x.bestSupplier)}</td><td>${Object.keys(x.suppliers||{}).length}</td><td>${Number(x.orderCount||0)}</td><td>${money(x.lastRecordedPrice)}</td></tr>`).join(''):'<tr><td colspan="8" class="text-center p-8 text-slate-400">لا توجد نتائج</td></tr>';document.getElementById('dbPagination').innerHTML=`<span>عرض ${total?start+1:0} إلى ${Math.min(start+PAGE_SIZE,total)} من ${total.toLocaleString('en-US')} صنف</span><div class="flex gap-2 items-center"><button class="btn btn-light" ${dbPage===1?'disabled':''} onclick="changePage(${dbPage-1})">السابق</button><b>صفحة ${dbPage} / ${pages}</b><button class="btn btn-light" ${dbPage===pages?'disabled':''} onclick="changePage(${dbPage+1})">التالي</button></div>`}
+function changePage(p){dbPage=p;renderDbTable()}
+async function clearDatabase(){if(!confirm('هل تريد حذف جميع الأصناف والأسعار التاريخية؟'))return;await idbWrite([],true);itemsArray=[];rebuildIndexes();currentOrder=[];orderCounter=1;saveOrder();updateOrderNo();renderDbTable();renderOrderTable()}
+
+document.getElementById('excelInput').addEventListener('change',importExcelFile);
+async function importExcelFile(e){const files=[...e.target.files];if(!files.length)return;const status=document.getElementById('importStatus');status.classList.remove('hidden');let movements=0,changed=new Set();
+try{for(const file of files){status.textContent='قراءة الملف: '+file.name;const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const sheet of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:''});let supplier='مورد غير محدد',inside=false,ix={item:-1,price:-1,unit:-1,supplier:-1};for(const row of rows){if(!row?.some(v=>String(v).trim()))continue;const nr=row.map(norm);const addr=nr.findIndex(v=>v.includes('العنوان'));if(addr>=0&&!inside){for(let c=addr+1;c<row.length;c++){const v=String(row[c]||'').trim();if(v&&!norm(v).includes('ملاحظات')){supplier=v;break}}}const item=nr.findIndex(v=>v.includes('اسم الصنف')||v==='الصنف'||v==='item'||v==='name'),price=nr.findIndex(v=>v.includes('السعر')||v==='price'||v==='cost');if(item>=0&&price>=0){ix={item,price,unit:nr.findIndex(v=>v.includes('الوحدة')||v==='unit'),supplier:nr.findIndex(v=>v.includes('المورد')||v==='supplier')};inside=true;continue}if(!inside)continue;if(nr.some(v=>v.includes('الإجمالي')||v.includes('الاجمالي')||v.includes('رقم الفاتورة'))){inside=false;continue}const name=String(row[ix.item]||'').trim(),p=Number(String(row[ix.price]??'').replace(/,/g,''));if(!name||!Number.isFinite(p)||p<=0)continue;const unit=ix.unit>=0?String(row[ix.unit]||'أساسي').trim():'أساسي',sup=ix.supplier>=0&&String(row[ix.supplier]||'').trim()?String(row[ix.supplier]).trim():supplier,key=norm(name)+'|||'+norm(unit);let x=itemsMap.get(key);if(!x)x={key,name,normName:norm(name),unit,minPrice:p,bestSupplier:sup,orderCount:0,lastRecordedPrice:p,suppliers:{}};x.orderCount=(x.orderCount||0)+1;x.lastRecordedPrice=p;x.suppliers=x.suppliers||{};if(!x.suppliers[sup])x.suppliers[sup]={minPrice:p,lastPrice:p,count:0};x.suppliers[sup].count++;x.suppliers[sup].lastPrice=p;x.suppliers[sup].minPrice=Math.min(x.suppliers[sup].minPrice,p);if(p<x.minPrice){x.minPrice=p;x.bestSupplier=sup}itemsMap.set(key,x);changed.add(key);movements++}}}}
+const records=[...changed].map(k=>itemsMap.get(k));for(let i=0;i<records.length;i+=1000){await idbWrite(records.slice(i,i+1000));status.textContent=`حفظ البيانات... ${Math.min(i+1000,records.length).toLocaleString('en-US')} / ${records.length.toLocaleString('en-US')}`}itemsArray=[...itemsMap.values()];rebuildIndexes();dbPage=1;renderDbTable();status.classList.add('hidden');alert(`اكتمل الاستيراد: ${movements.toLocaleString('en-US')} حركة، وإجمالي ${itemsArray.length.toLocaleString('en-US')} صنف.`)}catch(err){console.error(err);status.textContent='تعذر استيراد الملف. راجع تنسيق الأعمدة.';alert('حدث خطأ أثناء الاستيراد.')}finally{e.target.value=''}}
+
+const input=document.getElementById('orderItemInput'),drop=document.getElementById('autocompleteDropdown');
+input.addEventListener('input',()=>{clearTimeout(orderTimer);orderTimer=setTimeout(()=>{renderPredictions();showPurchaseOptions()},100)});
+input.addEventListener('focus',()=>{if(input.value.trim()){renderPredictions();showPurchaseOptions()}});
+input.addEventListener('keydown',e=>{if(drop.classList.contains('hidden')||!currentPredictions.length){if(e.key==='Escape')hideAutocomplete();return}if(e.key==='ArrowDown'){e.preventDefault();activePredictionIdx=Math.min(activePredictionIdx+1,currentPredictions.length-1);paintActivePrediction()}else if(e.key==='ArrowUp'){e.preventDefault();activePredictionIdx=Math.max(activePredictionIdx-1,0);paintActivePrediction()}else if(e.key==='Enter'){if(activePredictionIdx>=0){e.preventDefault();selectPrediction(activePredictionIdx)}}else if(e.key==='Escape')hideAutocomplete()});
+document.addEventListener('click',e=>{if(!input.contains(e.target)&&!drop.contains(e.target)){hideAutocomplete()}});
+function hideAutocomplete(){drop.classList.add('hidden');activePredictionIdx=-1}
+function closeOptionsBox(){document.getElementById('purchaseOptionsBox').classList.add('hidden')}
+function renderPredictions(){const q=norm(input.value);if(!q){hideAutocomplete();return}const prefix=[],contains=[];for(const x of uniqueNamesList){if(x.normName.startsWith(q))prefix.push(x);else if(x.normName.includes(q))contains.push(x);if(prefix.length>=MAX_SUGGESTIONS)break}currentPredictions=prefix.concat(contains).slice(0,MAX_SUGGESTIONS);activePredictionIdx=-1;if(!currentPredictions.length){hideAutocomplete();return}drop.innerHTML=currentPredictions.map((x,i)=>`<button type="button" class="suggestion" data-prediction="${i}"><span><b>${esc(x.name)}</b> <small class="text-slate-500">${esc(x.unit)}</small></span><span class="text-left shrink-0"><b class="text-emerald-700">${money(x.minPrice)}</b><small class="block text-sky-700">${esc(x.bestSupplier)}</small></span></button>`).join('');drop.classList.remove('hidden');drop.querySelectorAll('[data-prediction]').forEach(b=>b.addEventListener('click',()=>selectPrediction(Number(b.dataset.prediction))))}
+function paintActivePrediction(){drop.querySelectorAll('[data-prediction]').forEach((b,i)=>b.classList.toggle('active',i===activePredictionIdx));const active=drop.querySelector('.active');active?.scrollIntoView({block:'nearest'})}
+function selectPrediction(i){const p=currentPredictions[i];if(!p)return;input.value=p.name;hideAutocomplete();showPurchaseOptions(p.name)}
+function showPurchaseOptions(value=input.value){const q=norm(value),box=document.getElementById('purchaseOptionsBox'),list=document.getElementById('purchaseOptionsList');if(!q){box.classList.add('hidden');return}const offers=[];for(const item of itemsArray){if(!item.normName.includes(q))continue;const suppliers=item.suppliers||{[item.bestSupplier]:{minPrice:item.minPrice,count:item.orderCount||1}};for(const [supplier,data] of Object.entries(suppliers)){offers.push({key:item.key,name:item.name,unit:item.unit,supplier,price:Number(data.minPrice),count:data.count||0,isBest:Number(data.minPrice)===Number(item.minPrice)})}}offers.sort((a,b)=>a.price-b.price||a.name.localeCompare(b.name,'ar'));const top=offers.slice(0,MAX_OFFERS);list.innerHTML=top.length?top.map((o,i)=>`<div class="offer ${o.isBest?'best':''}"><div class="min-w-0"><b class="block text-sm">${esc(o.name)} <small>${esc(o.unit)}</small></b><span class="text-xs text-slate-600">المورد: <b class="text-sky-800">${esc(o.supplier)}</b></span><div class="text-xs">السعر: <b class="text-emerald-700">${money(o.price)}</b> <span class="text-slate-400">(${o.count} مرات)</span></div>${o.isBest?'<span class="text-[10px] font-bold text-emerald-700">أقل سعر لهذا الصنف</span>':''}</div><button class="btn ${o.isBest?'btn-green':'btn-primary'}" data-offer="${i}">اختيار</button></div>`).join(''):'<p class="col-span-full text-center text-sm text-slate-500 p-3">لا توجد أسعار مسجلة مطابقة.</p>';list.querySelectorAll('[data-offer]').forEach(b=>b.addEventListener('click',()=>{const o=top[Number(b.dataset.offer)];selectOfferAndAdd(o.key,o.supplier,o.price)}));box.classList.remove('hidden')}
+function getQty(){const q=Number(document.getElementById('orderQtyInput').value);if(!Number.isInteger(q)||q<=0){alert('أدخل كمية صحيحة أكبر من صفر.');return null}return q}
+function selectOfferAndAdd(key,supplier,price){const qty=getQty();if(!qty)return;const item=itemsMap.get(key);if(!item)return;const id=key+'|||'+supplier+'|||'+price,existing=currentOrder.find(x=>x.id===id);if(existing)existing.qty+=qty;else currentOrder.push({id,name:item.name,unit:item.unit,supplier,price,qty});finishAdd()}
+function manualAddNewItem(){const name=input.value.trim(),qty=getQty();if(!name||!qty){if(!name)alert('اكتب اسم الصنف أولاً.');return}const id='NEW|||'+name+'|||غير محدد|||0',existing=currentOrder.find(x=>x.id===id);if(existing)existing.qty+=qty;else currentOrder.push({id,name,unit:'افتراضي',supplier:'غير محدد',price:0,qty});finishAdd()}
+function finishAdd(){saveOrder();input.value='';document.getElementById('orderQtyInput').value='1';hideAutocomplete();closeOptionsBox();input.focus();renderOrderTable()}
+function removeItem(id){currentOrder=currentOrder.filter(x=>x.id!==id);saveOrder();renderOrderTable()}
+function startNewOrder(){if(currentOrder.length&&!confirm('ستبدأ طلبية جديدة. هل تريد المتابعة؟'))return;orderCounter++;currentOrder=[];saveOrder();updateOrderNo();renderOrderTable()}
+function renderOrderTable(){const container=document.getElementById('ordersContainer');if(!currentOrder.length){container.innerHTML='<div class="panel p-12 text-center text-slate-500"><b class="block text-lg text-slate-700 mb-2">الطلبية الحالية فارغة</b>اكتب اسم صنف في الحقل أعلاه لعرض الاقتراحات وأسعار الموردين.</div>';return}const grouped=new Map();currentOrder.forEach(o=>{const s=o.supplier||'غير محدد';if(!grouped.has(s))grouped.set(s,[]);grouped.get(s).push(o)});const suppliers=[...grouped.keys()].sort((a,b)=>a.localeCompare(b,'ar'));let rows='',idx=1,grandQty=0,grandTotal=0;suppliers.forEach((s,si)=>{const arr=grouped.get(s);let sq=0,st=0;rows+=`<tr class="supplier-group-row"><td colspan="8">${si+1}. المورد: ${esc(s)} — ${arr.length} أصناف</td></tr>`;arr.forEach(o=>{const total=o.qty*o.price;sq+=o.qty;st+=total;grandQty+=o.qty;grandTotal+=total;rows+=`<tr><td class="text-center">${idx++}</td><td>${esc(s)}</td><td class="font-bold">${esc(o.name)}</td><td class="text-center">${esc(o.unit)}</td><td class="text-center font-bold">${o.qty}</td><td class="text-center">${money(o.price)}</td><td class="text-center font-bold">${money(total)}</td><td class="text-center no-print"><button class="text-rose-600 font-bold" data-remove="${esc(o.id)}">حذف</button></td></tr>`});rows+=`<tr class="supplier-subtotal-row"><td colspan="4">إجمالي المورد: ${esc(s)}</td><td class="text-center">${sq}</td><td class="text-center">—</td><td class="text-center">${money(st)}</td><td class="no-print"></td></tr>`});container.innerHTML=`<div class="panel overflow-hidden"><div class="overflow-x-auto"><table class="order-table text-sm"><thead><tr><th class="text-center">#</th><th>المورد</th><th>اسم الصنف</th><th class="text-center">الوحدة</th><th class="text-center">الكمية</th><th class="text-center">سعر الشراء</th><th class="text-center">الإجمالي</th><th class="text-center no-print">حذف</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">الإجمالي العام — ${suppliers.length} موردين | ${currentOrder.length} أصناف</td><td class="text-center">${grandQty}</td><td class="text-center">—</td><td class="text-center">${money(grandTotal)}</td><td class="no-print"></td></tr></tfoot></table></div></div>`;container.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>removeItem(b.dataset.remove)))}
+function preparePrint(){updateOrderNo();setDate();window.print()}
+</script>
 </body>
 </html>
