@@ -8,35 +8,122 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
+    @page {
+      size: A4 portrait;
+      margin: 7mm;
+    }
+
     @media print {
-      body { background: white !important; color: black !important; font-size: 11pt !important; margin: 0 !important; }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10.5pt !important;
+        line-height: 1.45 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
-      .print-full { width: 100% !important; max-width: none !important; margin: 0 !important; }
-      table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-      tr { page-break-inside: avoid !important; page-break-after: auto !important; }
-      th, td { border: 1px solid #000 !important; padding: 8px !important; }
-      thead { display: table-header-group !important; }
+      main {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+      .print-header-box {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        background: #f1f5f9 !important;
+        border: 1.5px solid #0f172a !important;
+        border-radius: 6px !important;
+        padding: 8px 12px !important;
+        margin-bottom: 10px !important;
+      }
+      table.unified-order-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+        border: 1.5px solid #0f172a !important;
+      }
+      table.unified-order-table thead {
+        display: table-header-group !important;
+      }
+      table.unified-order-table thead th {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        border: 1px solid #0f172a !important;
+        padding: 7px 8px !important;
+        font-weight: 700 !important;
+      }
+      table.unified-order-table tbody td {
+        border: 1px solid #475569 !important;
+        padding: 6px 8px !important;
+        color: #0f172a !important;
+      }
+      table.unified-order-table tbody tr {
+        page-break-inside: avoid !important;
+      }
+      tr.supplier-group-row td {
+        background-color: #dbeafe !important;
+        color: #0c4a6e !important;
+        border-top: 1.5px solid #0f172a !important;
+        border-bottom: 1.5px solid #0284c7 !important;
+        font-weight: 800 !important;
+        padding: 6px 8px !important;
+      }
+      tr.supplier-subtotal-row td {
+        background-color: #f0fdf4 !important;
+        color: #14532d !important;
+        border-bottom: 1.5px solid #0f172a !important;
+        font-weight: 700 !important;
+        padding: 5px 8px !important;
+      }
+      table.unified-order-table tfoot td {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        border: 1px solid #0f172a !important;
+        padding: 8px !important;
+        font-weight: 800 !important;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col font-sans">
+<body class="bg-gradient-to-br from-slate-100 via-slate-50 to-sky-50/40 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
 
   <!-- Header -->
-  <header class="bg-slate-900 text-white p-4 shadow-md no-print sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-lg no-print sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
       <div class="flex items-center gap-3">
-        <i data-lucide="package-search" class="w-8 h-8 text-sky-400"></i>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center shadow-md">
+          <i data-lucide="package-search" class="w-5 h-5 text-white"></i>
+        </div>
         <div>
-          <h1 class="text-xl font-bold">نظام إدارة الأصناف والطلبيات الذكي</h1>
-          <p class="text-xs text-slate-400">متوافق مع فواتير مودرن سوفت وملفات Excel</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">نظام إدارة الأصناف والطلبيات الذكي</h1>
+          <p class="text-[11px] text-slate-300">محرك فائق السرعة • يدعم 100,000+ صنف وفواتير مودرن سوفت</p>
         </div>
       </div>
+
       <div class="flex gap-2">
-        <button id="navDbTab" onclick="switchTab('db')" class="bg-sky-600 hover:bg-sky-500 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition">
-          <i data-lucide="database" class="w-4 h-4"></i> قاعدة الأصناف (Data)
+        <button id="navDbTab" onclick="switchTab('db')" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>قاعدة الأصناف</span>
+          <span id="dbCountBadge" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
         </button>
-        <button id="navOrderTab" onclick="switchTab('order')" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition">
-          <i data-lucide="shopping-cart" class="w-4 h-4"></i> تسجيل طلبية الشراء
+        <button id="navOrderTab" onclick="switchTab('order')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition border border-slate-700">
+          <i data-lucide="shopping-cart" class="w-4 h-4 text-emerald-400"></i>
+          <span>تسجيل طلبية الشراء</span>
         </button>
       </div>
     </div>
@@ -47,165 +134,280 @@
 
     <!-- ==================== VIEW 1: ITEMS DATABASE ==================== -->
     <section id="viewDb" class="space-y-4">
-      <div class="bg-white p-6 rounded-xl shadow-md space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-4 border-b pb-4">
+      <div class="bg-white/95 backdrop-blur p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-100 pb-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-800">قاعدة بيانات الأصناف والأسعار التاريخية</h2>
-            <p class="text-xs text-slate-500">استورد فواتير مودرن سوفت (.xls / .xlsx) لمقارنة أسعار الموردين وتتبع مرات الطلب</p>
+            <h2 class="text-lg font-extrabold text-slate-900">قاعدة بيانات الأصناف والأسعار التاريخية</h2>
+            <p class="text-xs text-slate-500 mt-0.5">تخزين IndexedDB عالي السعة — استورد فواتير مودرن سوفت أو Excel مهما كان حجمها</p>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> استيراد فواتير Excel
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>استيراد فواتير Excel</span>
               <input type="file" accept=".xlsx, .xls" multiple class="hidden" onchange="importExcelFile(event)">
             </label>
-            <button onclick="clearDatabase()" class="text-rose-600 hover:text-rose-800 text-xs font-bold p-2">مسح البيانات بالكامل</button>
+            <button onclick="clearDatabase()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2.5 rounded-xl text-xs font-bold transition">
+              مسح البيانات
+            </button>
           </div>
         </div>
+
+        <!-- Import Progress Indicator -->
+        <div id="importStatus" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold"></div>
 
         <!-- Search Bar -->
         <div class="relative">
-          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3 top-3"></i>
-          <input type="text" id="dbSearch" oninput="renderDbTable()" placeholder="ابحث باسم الصنف أو المورد..." class="w-full pr-10 pl-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3"></i>
+          <input type="text" id="dbSearch" oninput="onDbSearchInput()" placeholder="ابحث فوراً باسم الصنف أو المورد..." class="w-full pr-11 pl-4 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
         </div>
 
         <!-- DB Table -->
-        <div class="overflow-x-auto border rounded-lg">
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-right text-sm">
-            <thead class="bg-slate-50 text-slate-700 font-bold border-b">
+            <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
                 <th class="p-3">#</th>
                 <th class="p-3">اسم الصنف</th>
                 <th class="p-3">الوحدة</th>
                 <th class="p-3">أقل سعر شراء</th>
                 <th class="p-3">المورد (الأقل سعراً)</th>
-                <th class="p-3 text-center">عدد الموردين</th>
-                <th class="p-3 text-center">إجمالي مرات الطلب</th>
-                <th class="p-3">آخر سعر مسجل</th>
+                <th class="p-3 text-center">الموردون</th>
+                <th class="p-3 text-center">مرات الطلب</th>
+                <th class="p-3">آخر سعر</th>
               </tr>
             </thead>
-            <tbody id="dbTableBody" class="divide-y text-slate-600"></tbody>
+            <tbody id="dbTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
           </table>
         </div>
+
+        <!-- Pagination Controls -->
+        <div id="dbPagination" class="flex flex-wrap justify-between items-center gap-2 pt-2 text-xs text-slate-600"></div>
       </div>
     </section>
 
     <!-- ==================== VIEW 2: PURCHASE ORDER ==================== -->
-    <section id="viewOrder" class="hidden space-y-6">
+    <section id="viewOrder" class="hidden space-y-5">
       
       <!-- Order Header Controls -->
-      <div class="bg-white p-6 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4 no-print">
-        <div class="flex items-center gap-6">
-          <div>
-            <span class="text-xs text-slate-400 block font-bold">رقم الطلبية التسلسلي</span>
-            <span id="orderNumberDisplay" class="text-2xl font-extrabold text-sky-600">ORD-001</span>
+      <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap justify-between items-center gap-4 no-print">
+        <div class="flex items-center gap-5">
+          <div class="bg-sky-50 border border-sky-200/70 px-4 py-2 rounded-xl">
+            <span class="text-[11px] text-sky-700 block font-bold">رقم الطلبية التسلسلي</span>
+            <span id="orderNumberDisplay" class="text-xl sm:text-2xl font-black text-sky-900">ORD-001</span>
           </div>
-          <div class="h-8 w-px bg-slate-200"></div>
           <div>
-            <span class="text-xs text-slate-400 block font-bold">التاريخ</span>
-            <span id="orderDateDisplay" class="text-sm font-bold text-slate-700"></span>
+            <span class="text-[11px] text-slate-400 block font-bold">تاريخ الطلبية</span>
+            <span id="orderDateDisplay" class="text-sm font-extrabold text-slate-800"></span>
           </div>
         </div>
-        <div class="flex gap-2">
-          <button onclick="startNewOrder()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="startNewOrder()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
             <i data-lucide="file-plus" class="w-4 h-4"></i> طلبية جديدة
           </button>
-          <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow">
-            <i data-lucide="printer" class="w-4 h-4"></i> طباعة الطلبية وتصدير PDF
+          <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4 text-sky-400"></i> طباعة الطلبية (PDF)
           </button>
         </div>
       </div>
 
-      <!-- Add Item to Order Form -->
-      <div class="bg-white p-6 rounded-xl shadow-md space-y-4 no-print border-r-4 border-sky-500">
-        <h3 class="font-bold text-slate-800 flex items-center gap-2">
-          <i data-lucide="plus-circle" class="w-5 h-5 text-sky-500"></i> البحث عن صنف واختيار أقل سعر شراء
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-600 mb-1">اكتب اسم الصنف لعرض خيارات الموردين والأسعار</label>
-            <input type="text" id="orderItemInput" oninput="showPurchaseOptions()" placeholder="مثال: سبيمان، كونكور، سولبادين..." class="w-full p-2.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-sky-500">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">الكمية المطلوبة</label>
-            <input type="number" id="orderQtyInput" min="1" value="1" placeholder="1" class="w-full p-2.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-sky-500">
-          </div>
-          <button onclick="manualAddNewItem()" class="bg-slate-700 hover:bg-slate-600 text-white p-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow">
-            <i data-lucide="plus" class="w-4 h-4"></i> إضافة صنف جديد
-          </button>
-        </div>
-
-        <!-- Live Purchase Options Box -->
-        <div id="purchaseOptionsBox" class="hidden space-y-3 pt-2 border-t">
+      <!-- Add Item to Order Form (Options ABOVE input + Autocomplete suggestions) -->
+      <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80 border-r-4 border-r-sky-600 space-y-4 no-print">
+        
+        <!-- Live Purchase Options Box (ABOVE Input) -->
+        <div id="purchaseOptionsBox" class="hidden space-y-2.5 pb-3 border-b border-slate-200">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">خيارات الشراء المتاحة (مرتبة تلقائياً من الأقل سعراً):</span>
-            <button onclick="closeOptionsBox()" class="text-xs text-slate-400 hover:text-slate-600 font-bold">إغلاق ✕</button>
+            <span class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
+              <i data-lucide="trending-down" class="w-4 h-4 text-emerald-600"></i>
+              <span>خيارات أسعار الشراء المتاحة (مرتبة من الأقل سعراً):</span>
+            </span>
+            <button onclick="closeOptionsBox()" class="text-xs text-slate-500 hover:text-slate-800 font-bold px-2 py-1 rounded hover:bg-slate-100">إغلاق ✕</button>
           </div>
-          <div id="purchaseOptionsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
+          <div id="purchaseOptionsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
             <!-- Populated dynamically -->
           </div>
+        </div>
+
+        <h3 class="font-extrabold text-slate-900 flex items-center gap-2 text-sm">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-sky-600"></i>
+          <span>إدخال الصنف مع التوقع الفوري واختيار أقل سعر شراء</span>
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div class="sm:col-span-2 relative">
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الصنف (اكتب أحرف الصنف للتوقع)</label>
+            <input type="text" id="orderItemInput"
+                   oninput="onOrderSearchInput()"
+                   onkeydown="onOrderInputKeyDown(event)"
+                   onfocus="onOrderSearchInput()"
+                   placeholder="ابدأ بكتابة اسم الصنف..."
+                   class="w-full p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"
+                   autocomplete="off">
+
+            <!-- Autocomplete Prediction Dropdown -->
+            <div id="autocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">الكمية المطلوبة</label>
+            <input type="number" id="orderQtyInput" min="1" value="1" placeholder="1" class="w-full p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm font-bold focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+          </div>
+
+          <button onclick="manualAddNewItem()" class="bg-slate-800 hover:bg-slate-700 text-white p-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>إضافة صنف جديد</span>
+          </button>
         </div>
       </div>
 
       <!-- Print Header (Visible only in PDF/Print) -->
-      <div class="hidden print:flex justify-between items-center border-b-2 border-black pb-3 mb-4">
+      <div class="hidden print-header-box">
         <div>
-          <h2 class="text-xl font-bold">طلبية شراء أصناف</h2>
-          <p class="text-xs">صيدلية أسطول الدواء المركزية</p>
+          <h2 class="text-base font-extrabold text-slate-900">طلبية شراء أصناف (مرتبة حسب المورد)</h2>
+          <p class="text-xs text-slate-700">صيدلية أسطول الدواء المركزية</p>
         </div>
-        <div class="text-left text-sm font-bold">
-          <div>رقم الطلبية: <span id="printOrderNumber"></span></div>
+        <div class="text-left text-xs font-bold text-slate-900 space-y-0.5">
+          <div>رقم الطلبية: <span id="printOrderNumber" class="font-black"></span></div>
           <div>التاريخ: <span id="printOrderDate"></span></div>
         </div>
       </div>
 
-      <!-- Organized Order Tables by Supplier -->
-      <div id="ordersContainer" class="space-y-6 print-full">
-        <!-- Rendered dynamically grouped by supplier -->
+      <!-- Unified Order Table Grouped by Supplier -->
+      <div id="ordersContainer" class="print-full">
+        <!-- Rendered dynamically as a single unified table -->
       </div>
     </section>
 
   </main>
 
   <script>
-    // System State
-    let itemsDatabase = JSON.parse(localStorage.getItem('smart_purchases_db') || '{}');
-    let currentOrder = [];
+    // ==================== HIGH-PERFORMANCE INDEXEDDB ENGINE ====================
+    const IDB_NAME = 'SmartPharmacyProcurementDB';
+    const IDB_VERSION = 1;
+    let idb = null;
+
+    let itemsArray = [];
+    let itemsMap = new Map();
+    let uniqueNamesList = []; // For instant autocomplete prediction
+    let currentOrder = JSON.parse(localStorage.getItem('smart_current_order') || '[]');
     let orderCounter = parseInt(localStorage.getItem('smart_purchases_order_seq') || '1');
     let activeTab = 'db';
 
-    // Ensure backward compatibility for old saved data
-    Object.keys(itemsDatabase).forEach(k => {
-      const item = itemsDatabase[k];
-      if (!item.suppliers) {
-        item.suppliers = {};
-        if (item.bestSupplier) {
-          item.suppliers[item.bestSupplier] = {
-            minPrice: item.minPrice,
-            lastPrice: item.lastRecordedPrice || item.minPrice,
-            count: item.orderCount || 1
-          };
-        }
-      }
-    });
+    let dbPage = 1;
+    const DB_PAGE_SIZE = 100;
+    let dbSearchTimer = null;
+    let orderSearchTimer = null;
+    let currentPredictions = [];
+    let activePredictionIdx = -1;
 
-    // Helper: Remove Arabic Tatweel (ـ) completely, then normalize spaces
     function normalizeAr(str) {
       if (str === null || str === undefined) return '';
       return String(str).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
     }
 
-    // Initialize
-    document.addEventListener('DOMContentLoaded', () => {
-      const today = new Date().toLocaleDateString('ar-SA');
-      document.getElementById('orderDateDisplay').textContent = today;
-      document.getElementById('printOrderDate').textContent = today;
-      updateOrderNumberDisplay();
-      switchTab('db');
-      lucide.createIcons();
-    });
+    function rebuildNamePredictionsIndex() {
+      const seen = new Set();
+      const list = [];
+      for (let i = 0; i < itemsArray.length; i++) {
+        const it = itemsArray[i];
+        const normFull = `${it.normName}|||${normalizeAr(it.unit)}`;
+        if (!seen.has(normFull)) {
+          seen.add(normFull);
+          list.push({
+            key: it.key,
+            name: it.name,
+            normName: it.normName,
+            unit: it.unit,
+            minPrice: it.minPrice,
+            bestSupplier: it.bestSupplier,
+            orderCount: it.orderCount
+          });
+        }
+      }
+      uniqueNamesList = list;
+    }
 
-    function saveState() {
-      localStorage.setItem('smart_purchases_db', JSON.stringify(itemsDatabase));
+    function openIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('items')) {
+            db.createObjectStore('items', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function loadAllItemsFromIDB() {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction('items', 'readonly');
+        const store = tx.objectStore('items');
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          itemsMap.clear();
+          for (let i = 0; i < list.length; i++) {
+            const it = list[i];
+            if (!it.normName) it.normName = normalizeAr(it.name);
+            itemsMap.set(it.key, it);
+          }
+          itemsArray = list;
+          rebuildNamePredictionsIndex();
+          document.getElementById('dbCountBadge').textContent = itemsArray.length.toLocaleString('en-US');
+          resolve();
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function saveItemsBatchToIDB(records) {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction('items', 'readwrite');
+        const store = tx.objectStore('items');
+        for (let i = 0; i < records.length; i++) {
+          store.put(records[i]);
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function clearIDBStore() {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction('items', 'readwrite');
+        tx.objectStore('items').clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function migrateLegacyStorage() {
+      const legacyRaw = localStorage.getItem('smart_purchases_db');
+      if (legacyRaw) {
+        try {
+          const legacyObj = JSON.parse(legacyRaw);
+          const keys = Object.keys(legacyObj);
+          if (keys.length > 0) {
+            const batch = keys.map(k => ({
+              key: k,
+              ...legacyObj[k],
+              normName: normalizeAr(legacyObj[k].name)
+            }));
+            await saveItemsBatchToIDB(batch);
+          }
+          localStorage.removeItem('smart_purchases_db');
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    function saveOrderState() {
+      localStorage.setItem('smart_current_order', JSON.stringify(currentOrder));
       localStorage.setItem('smart_purchases_order_seq', orderCounter.toString());
     }
 
@@ -219,9 +421,9 @@
       if (currentOrder.length > 0 && !confirm('هل تريد حفظ رقم الطلبية والبدء بطلبية جديدة فارغة؟')) return;
       orderCounter += 1;
       currentOrder = [];
-      saveState();
+      saveOrderState();
       updateOrderNumberDisplay();
-      renderOrderTables();
+      renderOrderTable();
     }
 
     function switchTab(tab) {
@@ -230,209 +432,369 @@
       document.getElementById('viewOrder').classList.toggle('hidden', tab !== 'order');
       
       document.getElementById('navDbTab').className = tab === 'db'
-        ? 'bg-sky-600 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow'
-        : 'bg-slate-700 text-slate-300 hover:bg-slate-600 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition';
+        ? 'bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm'
+        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition border border-slate-700';
+
       document.getElementById('navOrderTab').className = tab === 'order'
-        ? 'bg-sky-600 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow'
-        : 'bg-slate-700 text-slate-300 hover:bg-slate-600 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition';
+        ? 'bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm'
+        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition border border-slate-700';
 
       if (tab === 'db') renderDbTable();
-      if (tab === 'order') renderOrderTables();
+      if (tab === 'order') renderOrderTable();
     }
 
-    // ==================== SMART EXCEL IMPORT (MODERN SOFT + STANDARD) ====================
-    function importExcelFile(e) {
+    // Hide autocomplete when clicking outside
+    document.addEventListener('click', (e) => {
+      const inp = document.getElementById('orderItemInput');
+      const drop = document.getElementById('autocompleteDropdown');
+      if (inp && drop && !inp.contains(e.target) && !drop.contains(e.target)) {
+        drop.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const today = new Date().toLocaleDateString('ar-SA');
+      document.getElementById('orderDateDisplay').textContent = today;
+      document.getElementById('printOrderDate').textContent = today;
+      updateOrderNumberDisplay();
+      lucide.createIcons();
+
+      try {
+        idb = await openIndexedDB();
+        await migrateLegacyStorage();
+        await loadAllItemsFromIDB();
+        switchTab('db');
+      } catch (err) {
+        console.error('IndexedDB Error:', err);
+        alert('تعذر تهيئة قاعدة البيانات السريعة في المتصفح.');
+      }
+    });
+
+    // ==================== FAST EXCEL IMPORT (MODERN SOFT + STANDARD) ====================
+    async function importExcelFile(e) {
       const files = Array.from(e.target.files);
       if (!files.length) return;
 
+      const statusEl = document.getElementById('importStatus');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'جاري قراءة ومعالجة الملفات... يرجى الانتظار.';
+
       let totalImported = 0;
-      let filesProcessed = 0;
+      const modifiedKeys = new Set();
 
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = (evt) => {
-          try {
-            const data = new Uint8Array(evt.target.result);
-            const workbook = XLSX.read(data, { type: 'array' });
+      for (const file of files) {
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' });
 
-            workbook.SheetNames.forEach(sheetName => {
-              const worksheet = workbook.Sheets[sheetName];
-              const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+          workbook.SheetNames.forEach(sheetName => {
+            const worksheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
 
-              let currentSupplier = 'مورد غير محدد';
-              let inTable = false;
-              let idxItem = -1, idxPrice = -1, idxUnit = -1, idxSupplier = -1;
+            let currentSupplier = 'مورد غير محدد';
+            let inTable = false;
+            let idxItem = -1, idxPrice = -1, idxUnit = -1, idxSupplier = -1;
 
-              for (let i = 0; i < rows.length; i++) {
-                const row = rows[i];
-                if (!row || row.every(c => String(c).trim() === '')) continue;
+            for (let i = 0; i < rows.length; i++) {
+              const row = rows[i];
+              if (!row || row.every(c => String(c).trim() === '')) continue;
 
-                const normRow = row.map(c => normalizeAr(c));
+              const normRow = row.map(c => normalizeAr(c));
 
-                // 1. Detect Supplier in Modern Soft invoice header
-                const addrIdx = normRow.findIndex(c => c.includes('العنوان'));
-                if (addrIdx !== -1 && !inTable) {
-                  for (let c = addrIdx + 1; c < row.length; c++) {
-                    const val = String(row[c]).trim();
-                    const nVal = normalizeAr(val);
-                    if (val && !nVal.includes('ملاحظات') && !nVal.includes('ت:') && !nVal.includes('فاكس')) {
-                      currentSupplier = val;
-                      break;
-                    }
+              const addrIdx = normRow.findIndex(c => c.includes('العنوان'));
+              if (addrIdx !== -1 && !inTable) {
+                for (let c = addrIdx + 1; c < row.length; c++) {
+                  const val = String(row[c]).trim();
+                  const nVal = normalizeAr(val);
+                  if (val && !nVal.includes('ملاحظات') && !nVal.includes('ت:') && !nVal.includes('فاكس')) {
+                    currentSupplier = val;
+                    break;
                   }
                 }
+              }
 
-                // 2. Detect Table Header Row
-                const foundItem = normRow.findIndex(h => h.includes('اسم الصنف') || h.includes('الصنف') || h === 'item' || h === 'name');
-                const foundPrice = normRow.findIndex(h => h.includes('السعر') || h.includes('سعر') || h === 'price' || h === 'cost');
+              const foundItem = normRow.findIndex(h => h.includes('اسم الصنف') || h.includes('الصنف') || h === 'item' || h === 'name');
+              const foundPrice = normRow.findIndex(h => h.includes('السعر') || h.includes('سعر') || h === 'price' || h === 'cost');
 
-                if (foundItem !== -1 && foundPrice !== -1) {
-                  idxItem = foundItem;
-                  idxPrice = foundPrice;
-                  idxUnit = normRow.findIndex(h => h.includes('الوحدة') || h.includes('الوحده') || h.includes('unit'));
-                  idxSupplier = normRow.findIndex(h => h.includes('المورد') || h.includes('مورد') || h.includes('supplier'));
-                  inTable = true;
+              if (foundItem !== -1 && foundPrice !== -1) {
+                idxItem = foundItem;
+                idxPrice = foundPrice;
+                idxUnit = normRow.findIndex(h => h.includes('الوحدة') || h.includes('الوحده') || h.includes('unit'));
+                idxSupplier = normRow.findIndex(h => h.includes('المورد') || h.includes('مورد') || h.includes('supplier'));
+                inTable = true;
+                continue;
+              }
+
+              if (inTable) {
+                const isEnd = normRow.some(c =>
+                  c.includes('الإجمالي') || c.includes('إلإجمالي') || c.includes('الاجمالي') ||
+                  c.includes('المستلم') || c.includes('رقم الفاتورة') || c.includes('مودرن سوفت')
+                );
+                if (isEnd) {
+                  inTable = false;
                   continue;
                 }
 
-                // 3. Detect End of Modern Soft Invoice Table
-                if (inTable) {
-                  const isEnd = normRow.some(c =>
-                    c.includes('الإجمالي') || c.includes('إلإجمالي') || c.includes('الاجمالي') ||
-                    c.includes('المستلم') || c.includes('رقم الفاتورة') || c.includes('مودرن سوفت')
-                  );
-                  if (isEnd) {
-                    inTable = false;
-                    continue;
-                  }
+                const rawItem = row[idxItem];
+                const rawPrice = row[idxPrice];
+                if (!rawItem || rawPrice === '' || rawPrice === null || rawPrice === undefined) continue;
 
-                  // 4. Extract Item Row
-                  const rawItem = row[idxItem];
-                  const rawPrice = row[idxPrice];
-                  if (!rawItem || rawPrice === '' || rawPrice === null || rawPrice === undefined) continue;
+                const itemName = String(rawItem).trim();
+                const price = parseFloat(String(rawPrice).replace(/,/g, ''));
+                if (!itemName || isNaN(price) || price <= 0) continue;
 
-                  const itemName = String(rawItem).trim();
-                  const price = parseFloat(String(rawPrice).replace(/,/g, ''));
-                  if (!itemName || isNaN(price) || price <= 0) continue;
-
-                  // Handle shifted merged cell for Unit in Modern Soft
-                  let unit = 'أساسي';
-                  if (idxUnit !== -1) {
-                    const uVal = String(row[idxUnit] || '').trim() ||
-                                 String(row[idxUnit + 1] || '').trim() ||
-                                 String(row[idxUnit - 1] || '').trim();
-                    if (uVal && isNaN(Number(uVal))) unit = uVal;
-                  }
-
-                  const supplier = (idxSupplier !== -1 && String(row[idxSupplier]).trim())
-                    ? String(row[idxSupplier]).trim()
-                    : currentSupplier;
-
-                  const compositeKey = `${itemName}|||${unit}`;
-
-                  if (!itemsDatabase[compositeKey]) {
-                    itemsDatabase[compositeKey] = {
-                      name: itemName,
-                      unit: unit,
-                      minPrice: price,
-                      bestSupplier: supplier,
-                      orderCount: 1,
-                      lastRecordedPrice: price,
-                      suppliers: {
-                        [supplier]: { minPrice: price, lastPrice: price, count: 1 }
-                      }
-                    };
-                  } else {
-                    const item = itemsDatabase[compositeKey];
-                    if (!item.suppliers) item.suppliers = {};
-                    item.orderCount += 1;
-                    item.lastRecordedPrice = price;
-
-                    if (!item.suppliers[supplier]) {
-                      item.suppliers[supplier] = { minPrice: price, lastPrice: price, count: 1 };
-                    } else {
-                      item.suppliers[supplier].count += 1;
-                      item.suppliers[supplier].lastPrice = price;
-                      if (price < item.suppliers[supplier].minPrice) {
-                        item.suppliers[supplier].minPrice = price;
-                      }
-                    }
-
-                    if (price < item.minPrice) {
-                      item.minPrice = price;
-                      item.bestSupplier = supplier;
-                    }
-                  }
-                  totalImported++;
+                let unit = 'أساسي';
+                if (idxUnit !== -1) {
+                  const uVal = String(row[idxUnit] || '').trim() ||
+                               String(row[idxUnit + 1] || '').trim() ||
+                               String(row[idxUnit - 1] || '').trim();
+                  if (uVal && isNaN(Number(uVal))) unit = uVal;
                 }
+
+                const supplier = (idxSupplier !== -1 && String(row[idxSupplier]).trim())
+                  ? String(row[idxSupplier]).trim()
+                  : currentSupplier;
+
+                const compositeKey = `${itemName}|||${unit}`;
+                let item = itemsMap.get(compositeKey);
+
+                if (!item) {
+                  item = {
+                    key: compositeKey,
+                    name: itemName,
+                    normName: normalizeAr(itemName),
+                    unit: unit,
+                    minPrice: price,
+                    bestSupplier: supplier,
+                    orderCount: 1,
+                    lastRecordedPrice: price,
+                    suppliers: {
+                      [supplier]: { minPrice: price, lastPrice: price, count: 1 }
+                    }
+                  };
+                  itemsMap.set(compositeKey, item);
+                } else {
+                  if (!item.suppliers) item.suppliers = {};
+                  item.orderCount += 1;
+                  item.lastRecordedPrice = price;
+
+                  if (!item.suppliers[supplier]) {
+                    item.suppliers[supplier] = { minPrice: price, lastPrice: price, count: 1 };
+                  } else {
+                    item.suppliers[supplier].count += 1;
+                    item.suppliers[supplier].lastPrice = price;
+                    if (price < item.suppliers[supplier].minPrice) {
+                      item.suppliers[supplier].minPrice = price;
+                    }
+                  }
+
+                  if (price < item.minPrice) {
+                    item.minPrice = price;
+                    item.bestSupplier = supplier;
+                  }
+                }
+                modifiedKeys.add(compositeKey);
+                totalImported++;
               }
-            });
-          } catch (err) {
-            console.error(err);
-            alert('حدث خطأ أثناء قراءة الملف: ' + file.name);
-          }
+            }
+          });
+        } catch (err) {
+          console.error(err);
+          alert('حدث خطأ أثناء قراءة الملف: ' + file.name);
+        }
+      }
 
-          filesProcessed++;
-          if (filesProcessed === files.length) {
-            saveState();
-            alert(`تمت معالجة واستيراد ${totalImported} حركة صنف بنجاح وتحديث أسعار الموردين!`);
-            if (activeTab === 'db') renderDbTable();
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      });
+      statusEl.textContent = `جاري حفظ ${modifiedKeys.size.toLocaleString('en-US')} صنف في قاعدة البيانات...`;
+      const recordsToSave = Array.from(modifiedKeys).map(k => itemsMap.get(k));
+      await saveItemsBatchToIDB(recordsToSave);
 
+      itemsArray = Array.from(itemsMap.values());
+      rebuildNamePredictionsIndex();
+      document.getElementById('dbCountBadge').textContent = itemsArray.length.toLocaleString('en-US');
+
+      statusEl.classList.add('hidden');
       e.target.value = '';
+      dbPage = 1;
+      if (activeTab === 'db') renderDbTable();
+      alert(`تمت معالجة واستيراد ${totalImported.toLocaleString('en-US')} حركة صنف بنجاح! إجمالي الأصناف الآن: ${itemsArray.length.toLocaleString('en-US')}`);
     }
 
-    // ==================== DATABASE MANAGEMENT ====================
+    // ==================== PAGINATED DATABASE TABLE ====================
+    function onDbSearchInput() {
+      clearTimeout(dbSearchTimer);
+      dbSearchTimer = setTimeout(() => {
+        dbPage = 1;
+        renderDbTable();
+      }, 150);
+    }
+
+    function changeDbPage(newPage) {
+      dbPage = newPage;
+      renderDbTable();
+    }
+
     function renderDbTable() {
       const q = normalizeAr(document.getElementById('dbSearch').value);
       const tbody = document.getElementById('dbTableBody');
-      tbody.innerHTML = '';
+      const pagEl = document.getElementById('dbPagination');
 
-      const keys = Object.keys(itemsDatabase);
-      let index = 1;
-      keys.forEach(key => {
-        const item = itemsDatabase[key];
+      let filtered = itemsArray;
+      if (q) {
+        filtered = itemsArray.filter(it =>
+          it.normName.includes(q) || normalizeAr(it.bestSupplier).includes(q)
+        );
+      }
+
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / DB_PAGE_SIZE));
+      if (dbPage > totalPages) dbPage = totalPages;
+
+      const start = (dbPage - 1) * DB_PAGE_SIZE;
+      const slice = filtered.slice(start, start + DB_PAGE_SIZE);
+
+      let html = '';
+      for (let i = 0; i < slice.length; i++) {
+        const item = slice[i];
         const supCount = item.suppliers ? Object.keys(item.suppliers).length : 1;
-        if (q && !normalizeAr(item.name).includes(q) && !normalizeAr(item.bestSupplier).includes(q)) return;
-
-        const row = `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-bold">${index++}</td>
-            <td class="p-3 font-bold text-slate-800">${item.name}</td>
-            <td class="p-3"><span class="bg-slate-200 px-2 py-0.5 rounded text-xs font-bold">${item.unit}</span></td>
-            <td class="p-3 text-emerald-600 font-extrabold">${item.minPrice.toFixed(2)}</td>
-            <td class="p-3"><span class="text-sky-700 font-bold">${item.bestSupplier}</span></td>
-            <td class="p-3 text-center"><span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full text-xs font-bold">${supCount}</span></td>
-            <td class="p-3 text-center"><span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-bold">${item.orderCount} مرات</span></td>
-            <td class="p-3 text-slate-500">${item.lastRecordedPrice.toFixed(2)}</td>
+        html += `
+          <tr class="hover:bg-sky-50/40 transition">
+            <td class="p-3 font-bold text-slate-500">${start + i + 1}</td>
+            <td class="p-3 font-extrabold text-slate-900">${item.name}</td>
+            <td class="p-3"><span class="bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-md text-xs font-bold">${item.unit}</span></td>
+            <td class="p-3 text-emerald-700 font-black">${item.minPrice.toFixed(2)}</td>
+            <td class="p-3"><span class="text-sky-800 font-bold">${item.bestSupplier}</span></td>
+            <td class="p-3 text-center"><span class="bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full text-xs font-bold">${supCount}</span></td>
+            <td class="p-3 text-center"><span class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-bold">${item.orderCount}×</span></td>
+            <td class="p-3 text-slate-500 font-medium">${item.lastRecordedPrice.toFixed(2)}</td>
           </tr>
         `;
-        tbody.insertAdjacentHTML('beforeend', row);
-      });
+      }
+      tbody.innerHTML = html || `<tr><td colspan="8" class="p-8 text-center text-slate-400">لا توجد أصناف مطابقة للعرض</td></tr>`;
+
+      pagEl.innerHTML = `
+        <div>عرض <b>${total === 0 ? 0 : start + 1}</b> إلى <b>${Math.min(start + DB_PAGE_SIZE, total)}</b> من أصل <b>${total.toLocaleString('en-US')}</b> صنف</div>
+        <div class="flex items-center gap-2">
+          <button onclick="changeDbPage(${dbPage - 1})" ${dbPage <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold">السابق</button>
+          <span class="font-bold text-slate-700">صفحة ${dbPage} من ${totalPages}</span>
+          <button onclick="changeDbPage(${dbPage + 1})" ${dbPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold">التالي</button>
+        </div>
+      `;
     }
 
-    function clearDatabase() {
+    async function clearDatabase() {
       if (confirm('هل أنت متأكد من مسح جميع بيانات الأصناف والأسعار؟')) {
-        itemsDatabase = {};
+        await clearIDBStore();
+        itemsArray = [];
+        itemsMap.clear();
+        uniqueNamesList = [];
         currentOrder = [];
         orderCounter = 1;
-        saveState();
+        saveOrderState();
+        document.getElementById('dbCountBadge').textContent = '0';
         updateOrderNumberDisplay();
         renderDbTable();
-        alert('تم مسح البيانات.');
+        alert('تم مسح البيانات بنجاح.');
       }
     }
 
-    // ==================== ORDER CREATION & PURCHASE OPTIONS ====================
+    // ==================== AUTOCOMPLETE + PURCHASE OPTIONS ABOVE INPUT ====================
     function closeOptionsBox() {
       document.getElementById('purchaseOptionsBox').classList.add('hidden');
     }
 
-    function showPurchaseOptions() {
+    function hideAutocomplete() {
+      document.getElementById('autocompleteDropdown').classList.add('hidden');
+      activePredictionIdx = -1;
+    }
+
+    function onOrderSearchInput() {
+      clearTimeout(orderSearchTimer);
+      orderSearchTimer = setTimeout(() => {
+        renderAutocompletePredictions();
+        showPurchaseOptions();
+      }, 70);
+    }
+
+    function renderAutocompletePredictions() {
       const q = normalizeAr(document.getElementById('orderItemInput').value);
+      const drop = document.getElementById('autocompleteDropdown');
+
+      if (!q || q.length < 1) {
+        hideAutocomplete();
+        return;
+      }
+
+      // Prefix matches first, then substring matches
+      const prefixMatches = [];
+      const subMatches = [];
+
+      for (let i = 0; i < uniqueNamesList.length; i++) {
+        const entry = uniqueNamesList[i];
+        if (entry.normName.startsWith(q)) {
+          prefixMatches.push(entry);
+        } else if (entry.normName.includes(q)) {
+          subMatches.push(entry);
+        }
+        if (prefixMatches.length >= 15 && subMatches.length >= 15) break;
+      }
+
+      currentPredictions = prefixMatches.concat(subMatches).slice(0, 15);
+      activePredictionIdx = -1;
+
+      if (currentPredictions.length === 0) {
+        hideAutocomplete();
+        return;
+      }
+
+      drop.innerHTML = currentPredictions.map((p, idx) => `
+        <button type="button"
+                onclick="selectPrediction(${idx})"
+                class="w-full text-right px-3.5 py-2.5 hover:bg-sky-50 flex items-center justify-between gap-2 text-xs transition ${idx === activePredictionIdx ? 'bg-sky-100' : ''}">
+          <div class="min-w-0">
+            <span class="font-extrabold text-slate-900">${p.name}</span>
+            <span class="mr-1.5 bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] font-bold">${p.unit}</span>
+          </div>
+          <div class="text-left shrink-0 flex items-center gap-2">
+            <span class="text-emerald-700 font-black">${p.minPrice.toFixed(2)}</span>
+            <span class="text-sky-700 font-bold text-[11px]">(${p.bestSupplier})</span>
+          </div>
+        </button>
+      `).join('');
+
+      drop.classList.remove('hidden');
+    }
+
+    function selectPrediction(idx) {
+      const pred = currentPredictions[idx];
+      if (!pred) return;
+      document.getElementById('orderItemInput').value = pred.name;
+      hideAutocomplete();
+      showPurchaseOptions(pred.name);
+    }
+
+    function onOrderInputKeyDown(e) {
+      const drop = document.getElementById('autocompleteDropdown');
+      if (drop.classList.contains('hidden') || currentPredictions.length === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activePredictionIdx = (activePredictionIdx + 1) % currentPredictions.length;
+        renderAutocompletePredictions();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activePredictionIdx = (activePredictionIdx - 1 + currentPredictions.length) % currentPredictions.length;
+        renderAutocompletePredictions();
+      } else if (e.key === 'Enter' && activePredictionIdx >= 0) {
+        e.preventDefault();
+        selectPrediction(activePredictionIdx);
+      } else if (e.key === 'Escape') {
+        hideAutocomplete();
+      }
+    }
+
+    function showPurchaseOptions(overrideQuery) {
+      const rawVal = overrideQuery !== undefined ? overrideQuery : document.getElementById('orderItemInput').value;
+      const q = normalizeAr(rawVal);
       const box = document.getElementById('purchaseOptionsBox');
       const list = document.getElementById('purchaseOptionsList');
 
@@ -441,56 +803,59 @@
         return;
       }
 
-      // Collect all matching items and their supplier options
       const allOffers = [];
-      Object.keys(itemsDatabase).forEach(key => {
-        const item = itemsDatabase[key];
-        if (normalizeAr(item.name).includes(q)) {
+      let matchedItems = 0;
+
+      for (let i = 0; i < itemsArray.length; i++) {
+        const item = itemsArray[i];
+        if (item.normName.includes(q)) {
+          matchedItems++;
           const suppliers = item.suppliers || {
             [item.bestSupplier]: { minPrice: item.minPrice, lastPrice: item.lastRecordedPrice, count: item.orderCount }
           };
-          Object.keys(suppliers).forEach(supName => {
+          const supKeys = Object.keys(suppliers);
+          for (let j = 0; j < supKeys.length; j++) {
+            const supName = supKeys[j];
             const supData = suppliers[supName];
             allOffers.push({
-              key: key,
+              key: item.key,
               name: item.name,
               unit: item.unit,
               supplier: supName,
               price: supData.minPrice,
-              lastPrice: supData.lastPrice,
               count: supData.count,
               isLowestForItem: supData.minPrice === item.minPrice
             });
-          });
+          }
+          if (matchedItems >= 60) break;
         }
-      });
+      }
 
       if (allOffers.length === 0) {
-        list.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-4">لا توجد خيارات مسجلة لهذا الاسم. يمكنك الضغط على "إضافة صنف جديد".</div>`;
+        list.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-3">لا توجد خيارات مسجلة لهذا الاسم. اضغط على "إضافة صنف جديد".</div>`;
         box.classList.remove('hidden');
         return;
       }
 
-      // Sort by lowest price first
       allOffers.sort((a, b) => a.price - b.price);
 
-      list.innerHTML = allOffers.map((offer, idx) => `
-        <div class="p-3 rounded-lg border ${offer.isLowestForItem ? 'border-emerald-400 bg-emerald-50/60' : 'border-slate-200 bg-slate-50'} flex items-center justify-between gap-3 hover:shadow-sm transition">
-          <div class="space-y-1">
-            <div class="font-bold text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
-              <span>${offer.name}</span>
-              <span class="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[11px]">${offer.unit}</span>
-              ${offer.isLowestForItem ? '<span class="bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold">أقل سعر ★</span>' : ''}
+      list.innerHTML = allOffers.slice(0, 30).map(offer => `
+        <div class="p-2.5 rounded-xl border ${offer.isLowestForItem ? 'border-emerald-400 bg-emerald-50/80' : 'border-slate-200 bg-slate-50/80'} flex items-center justify-between gap-2 hover:shadow-sm transition">
+          <div class="space-y-0.5 min-w-0">
+            <div class="font-extrabold text-slate-900 text-xs flex items-center gap-1 flex-wrap">
+              <span class="truncate">${offer.name}</span>
+              <span class="bg-white text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded text-[10px]">${offer.unit}</span>
+              ${offer.isLowestForItem ? '<span class="bg-emerald-600 text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold">أقل سعر ★</span>' : ''}
             </div>
-            <div class="text-xs text-slate-600 flex items-center gap-3 flex-wrap">
-              <span>المورد: <strong class="text-sky-700">${offer.supplier}</strong></span>
-              <span>السعر: <strong class="text-emerald-700 text-sm">${offer.price.toFixed(2)}</strong></span>
-              <span class="text-slate-400">(طُلب ${offer.count} مرات)</span>
+            <div class="text-[11px] text-slate-600 flex items-center gap-2 flex-wrap">
+              <span>المورد: <strong class="text-sky-800">${offer.supplier}</strong></span>
+              <span>السعر: <strong class="text-emerald-700 text-xs font-black">${offer.price.toFixed(2)}</strong></span>
+              <span class="text-slate-400">(${offer.count}×)</span>
             </div>
           </div>
           <button onclick="selectOfferAndAdd('${offer.key.replace(/'/g, "\\'")}', '${offer.supplier.replace(/'/g, "\\'")}', ${offer.price})"
-                  class="${offer.isLowestForItem ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-sky-600 hover:bg-sky-500'} text-white px-3 py-2 rounded-lg text-xs font-bold shrink-0 transition shadow-sm">
-            اختيار وإضافة
+                  class="${offer.isLowestForItem ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-sky-600 hover:bg-sky-500'} text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition shadow-sm">
+            اختيار
           </button>
         </div>
       `).join('');
@@ -505,7 +870,7 @@
         return;
       }
 
-      const item = itemsDatabase[key];
+      const item = itemsMap.get(key);
       if (!item) return;
 
       const orderId = `${key}|||${supplier}|||${price}`;
@@ -524,10 +889,13 @@
         });
       }
 
+      saveOrderState();
       document.getElementById('orderItemInput').value = '';
       document.getElementById('orderQtyInput').value = '1';
+      hideAutocomplete();
       closeOptionsBox();
-      renderOrderTables();
+      document.getElementById('orderItemInput').focus();
+      renderOrderTable();
     }
 
     function manualAddNewItem() {
@@ -555,128 +923,133 @@
         });
       }
 
+      saveOrderState();
       document.getElementById('orderItemInput').value = '';
       document.getElementById('orderQtyInput').value = '1';
+      hideAutocomplete();
       closeOptionsBox();
-      renderOrderTables();
+      document.getElementById('orderItemInput').focus();
+      renderOrderTable();
     }
 
     function removeItemFromOrder(id) {
       currentOrder = currentOrder.filter(o => o.id !== id);
-      renderOrderTables();
+      saveOrderState();
+      renderOrderTable();
     }
 
-    function renderOrderTables() {
+    // ==================== UNIFIED FULL-PAGE PRINTABLE TABLE ====================
+    function renderOrderTable() {
       const container = document.getElementById('ordersContainer');
-      container.innerHTML = '';
 
       if (currentOrder.length === 0) {
         container.innerHTML = `
-          <div class="bg-white p-12 text-center rounded-xl shadow-md text-slate-400 space-y-2">
+          <div class="bg-white p-12 text-center rounded-2xl shadow-sm border border-slate-200/80 text-slate-400 space-y-2">
             <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto text-slate-300"></i>
-            <p class="font-bold text-lg">الطلبية الحالية فارغة</p>
-            <p class="text-xs">اكتب اسم أي صنف أعلاه لعرض خيارات الموردين واختيار أقل سعر.</p>
+            <p class="font-bold text-lg text-slate-600">الطلبية الحالية فارغة</p>
+            <p class="text-xs">اكتب اسم أي صنف أعلاه لعرض التوقعات وخيارات أسعار الشراء.</p>
           </div>
         `;
         lucide.createIcons();
         return;
       }
 
-      // Group items by selected supplier
-      const grouped = {};
+      const grouped = new Map();
       currentOrder.forEach(ord => {
-        const supplier = ord.supplier;
-        if (!grouped[supplier]) grouped[supplier] = [];
-        grouped[supplier].push(ord);
+        const sup = ord.supplier || 'غير محدد';
+        if (!grouped.has(sup)) grouped.set(sup, []);
+        grouped.get(sup).push(ord);
       });
 
-      let grandTotalItems = currentOrder.reduce((sum, o) => sum + o.qty, 0);
+      const sortedSuppliers = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b, 'ar'));
 
-      Object.keys(grouped).forEach((supplier, supIndex) => {
-        const items = grouped[supplier];
-        const supplierTotal = items.reduce((sum, o) => sum + (o.qty * o.price), 0);
+      let tableRows = '';
+      let globalIndex = 1;
+      let grandTotalUnits = 0;
+      let grandTotalAmount = 0;
 
-        let tableRows = '';
-        items.forEach((ord, idx) => {
+      sortedSuppliers.forEach((supplier, supIdx) => {
+        const items = grouped.get(supplier);
+        let supUnits = 0;
+        let supTotal = 0;
+
+        tableRows += `
+          <tr class="supplier-group-row bg-sky-50 text-sky-950 font-extrabold">
+            <td colspan="8" class="p-2.5 text-right border-t-2 border-sky-200">
+              ${supIdx + 1}. المورد: ${supplier} (${items.length} أصناف)
+            </td>
+          </tr>
+        `;
+
+        items.forEach(ord => {
+          const lineTotal = ord.qty * ord.price;
+          supUnits += ord.qty;
+          supTotal += lineTotal;
+          grandTotalUnits += ord.qty;
+          grandTotalAmount += lineTotal;
+
           tableRows += `
-            <tr class="hover:bg-slate-50">
-              <td class="p-3 text-center">${idx + 1}</td>
-              <td class="p-3 font-bold text-slate-800">${ord.name}</td>
-              <td class="p-3 text-center"><span class="bg-slate-200 px-2 py-0.5 rounded text-xs font-bold">${ord.unit}</span></td>
-              <td class="p-3 text-center font-bold text-sky-600">${ord.qty}</td>
-              <td class="p-3 text-center font-extrabold text-emerald-600">${ord.price.toFixed(2)}</td>
-              <td class="p-3 text-center font-bold text-slate-800">${(ord.qty * ord.price).toFixed(2)}</td>
-              <td class="p-3 text-center no-print">
-                <button onclick="removeItemFromOrder('${ord.id.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <tr class="hover:bg-slate-50/80 border-b border-slate-100">
+              <td class="p-2.5 text-center font-bold text-slate-500">${globalIndex++}</td>
+              <td class="p-2.5 font-bold text-sky-800">${supplier}</td>
+              <td class="p-2.5 font-extrabold text-slate-900">${ord.name}</td>
+              <td class="p-2.5 text-center text-slate-700 font-medium">${ord.unit}</td>
+              <td class="p-2.5 text-center font-extrabold text-sky-700">${ord.qty}</td>
+              <td class="p-2.5 text-center font-black text-emerald-700">${ord.price.toFixed(2)}</td>
+              <td class="p-2.5 text-center font-extrabold text-slate-900">${lineTotal.toFixed(2)}</td>
+              <td class="p-2.5 text-center no-print">
+                <button onclick="removeItemFromOrder('${ord.id.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 p-1 rounded hover:bg-rose-50 transition" title="حذف">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
               </td>
             </tr>
           `;
         });
 
-        const sectionHtml = `
-          <div class="bg-white rounded-xl shadow-md overflow-hidden border border-slate-200 space-y-4">
-            <div class="bg-slate-800 text-white p-4 flex flex-wrap justify-between items-center gap-4">
-              <div class="flex items-center gap-3">
-                <i data-lucide="truck" class="w-6 h-6 text-sky-400 no-print"></i>
-                <div>
-                  <h3 class="font-extrabold text-base">المورد: ${supplier}</h3>
-                  <p class="text-xs text-slate-400">المجموعة رقم ${supIndex + 1} في الطلبية (${items.length} أصناف)</p>
-                </div>
-              </div>
-              <div class="text-left bg-slate-700 px-4 py-2 rounded-lg">
-                <span class="text-xs text-slate-400 block">إجمالي قيمة التوريد لهذا المورد</span>
-                <span class="text-xl font-black text-emerald-400">${supplierTotal.toFixed(2)}</span>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto p-4">
-              <table class="w-full text-right text-sm border-collapse">
-                <thead>
-                  <tr class="border-b bg-slate-100 text-slate-700">
-                    <th class="p-3 text-center">#</th>
-                    <th class="p-3">اسم الصنف</th>
-                    <th class="p-3 text-center">الوحدة</th>
-                    <th class="p-3 text-center">الكمية المطلوبة</th>
-                    <th class="p-3 text-center">سعر الشراء المختار</th>
-                    <th class="p-3 text-center">الإجمالي الجزئي</th>
-                    <th class="p-3 text-center no-print">حذف</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y text-slate-600">
-                  ${tableRows}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        tableRows += `
+          <tr class="supplier-subtotal-row bg-emerald-50/60 text-xs font-extrabold text-emerald-950 border-b-2 border-slate-200">
+            <td colspan="4" class="p-2 text-left">إجمالي المورد (${supplier}):</td>
+            <td class="p-2 text-center text-sky-900">${supUnits} وحدة</td>
+            <td class="p-2 text-center">—</td>
+            <td class="p-2 text-center text-emerald-800 text-sm font-black">${supTotal.toFixed(2)}</td>
+            <td class="no-print"></td>
+          </tr>
         `;
-        container.insertAdjacentHTML('beforeend', sectionHtml);
       });
 
-      // Grand Summary Footer
-      const grandTotalSum = currentOrder.reduce((sum, o) => sum + (o.qty * o.price), 0);
-      const summaryFooter = `
-        <div class="bg-slate-900 text-white p-6 rounded-xl shadow-lg flex flex-wrap justify-between items-center gap-6 mt-8 print-full">
-          <div>
-            <h4 class="text-lg font-bold text-sky-400">ملخص الطلبية الإجمالي</h4>
-            <p class="text-xs text-slate-400">إجمالي الأصناف والكميات لكافة الموردين</p>
-          </div>
-          <div class="flex flex-wrap gap-4">
-            <div class="text-center bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 min-w-[140px]">
-              <span class="text-xs text-slate-400 block">إجمالي أنواع الأصناف</span>
-              <span class="text-2xl font-black text-white">${currentOrder.length} أصناف</span>
-            </div>
-            <div class="text-center bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 min-w-[140px]">
-              <span class="text-xs text-slate-400 block">إجمالي الوحدات</span>
-              <span class="text-2xl font-black text-sky-300">${grandTotalItems} وحدة</span>
-            </div>
-            <div class="text-center bg-emerald-950 px-6 py-2 rounded-lg border border-emerald-500 min-w-[180px]">
-              <span class="text-xs text-emerald-300 block">القيمة الإجمالية للطلبية</span>
-              <span class="text-3xl font-black text-emerald-400">${grandTotalSum.toFixed(2)}</span>
-            </div>
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200/80 print-full">
+          <div class="overflow-x-auto">
+            <table class="unified-order-table w-full text-right text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white font-bold">
+                  <th class="p-3 text-center w-10">#</th>
+                  <th class="p-3">المورد</th>
+                  <th class="p-3">اسم الصنف</th>
+                  <th class="p-3 text-center">الوحدة</th>
+                  <th class="p-3 text-center">الكمية</th>
+                  <th class="p-3 text-center">سعر الشراء</th>
+                  <th class="p-3 text-center">الإجمالي</th>
+                  <th class="p-3 text-center no-print w-12">حذف</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRows}
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-900 text-white font-extrabold text-sm">
+                  <td colspan="3" class="p-3 text-right">الإجمالي العام للطلبية (${sortedSuppliers.length} موردين | ${currentOrder.length} أصناف)</td>
+                  <td class="p-3 text-center">—</td>
+                  <td class="p-3 text-center text-cyan-300">${grandTotalUnits} وحدة</td>
+                  <td class="p-3 text-center">—</td>
+                  <td class="p-3 text-center text-emerald-400 text-base">${grandTotalAmount.toFixed(2)}</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
         </div>
       `;
-      container.insertAdjacentHTML('beforeend', summaryFooter);
 
       lucide.createIcons();
     }
