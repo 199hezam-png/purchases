@@ -76,7 +76,7 @@ th{background:#f1f5f9;color:#334155;font-weight:800;white-space:nowrap}
  <div id="importStatus" class="hidden rounded-lg bg-sky-50 border border-sky-200 p-3 text-sm text-sky-900"></div>
  <input id="dbSearch" class="field" placeholder="ابحث باسم الصنف أو المورد..." autocomplete="off">
  <div class="overflow-x-auto border border-slate-200 rounded-xl">
-  <table class="text-sm"><thead><tr><th>#</th><th>اسم الصنف</th><th>الوحدة</th><th>أقل سعر شراء</th><th>المورد الأقل سعراً</th><th>عدد الموردين</th><th>مرات الطلب</th><th>آخر سعر</th></tr></thead><tbody id="dbTableBody"></tbody></table>
+  <table class="text-sm"><thead><tr><th>#</th><th>اسم الصنف</th><th>الوحدة</th><th>أقل سعر شراء</th><th>المورد الأقل سعراً</th><th>عدد الموردين</th><th>مرات الطلب</th><th>إجمالي الكميات</th><th>آخر سعر</th></tr></thead><tbody id="dbTableBody"></tbody></table>
  </div>
  <div id="dbPagination" class="flex flex-wrap justify-between items-center gap-3 text-xs"></div>
 </section>
@@ -135,19 +135,191 @@ function rebuildIndexes(){itemsMap=new Map(itemsArray.map(x=>[x.key,x]));const u
 function saveOrder(){localStorage.setItem('smart_current_order',JSON.stringify(currentOrder));localStorage.setItem('smart_purchases_order_seq',String(orderCounter))}
 function updateOrderNo(){const n='ORD-'+String(orderCounter).padStart(3,'0');document.getElementById('orderNumberDisplay').textContent=n;document.getElementById('printOrderNumber').textContent=n}
 function setDate(){const d=new Date().toLocaleDateString('ar-SA');document.getElementById('orderDateDisplay').textContent=d;document.getElementById('printOrderDate').textContent=d}
-async function init(){try{idb=await openDB();await migrateLegacy();itemsArray=await idbLoadAll();itemsArray.forEach(x=>{x.normName=x.normName||norm(x.name);x.suppliers=x.suppliers||{[x.bestSupplier||'غير محدد']:{minPrice:x.minPrice,lastPrice:x.lastRecordedPrice,count:x.orderCount||1}}});rebuildIndexes();setDate();updateOrderNo();renderDbTable();renderOrderTable()}catch(e){console.error(e);alert('تعذر فتح قاعدة البيانات المحلية. تأكد من استخدام متصفح حديث ومساحة تخزين كافية.')}}
+async function init(){try{idb=await openDB();await migrateLegacy();itemsArray=await idbLoadAll();itemsArray.forEach(x=>{x.normName=x.normName||norm(x.name);x.suppliers=x.suppliers||{[x.bestSupplier||'غير محدد']:{minPrice:x.minPrice,lastPrice:x.lastRecordedPrice,count:x.orderCount||1,totalQty:x.totalQty||0}};x.totalQty=x.totalQty||0;x.batches=x.batches||[];x.importedLineIds=x.importedLineIds||{}});rebuildIndexes();setDate();updateOrderNo();renderDbTable();renderOrderTable()}catch(e){console.error(e);alert('تعذر فتح قاعدة البيانات المحلية. تأكد من استخدام متصفح حديث ومساحة تخزين كافية.')}}
 document.addEventListener('DOMContentLoaded',init);
 
 function switchTab(tab){activeTab=tab;document.getElementById('viewDb').classList.toggle('hidden',tab!=='db');document.getElementById('viewOrder').classList.toggle('hidden',tab!=='order');document.getElementById('navDbTab').className='btn '+(tab==='db'?'btn-primary':'btn-light');document.getElementById('navOrderTab').className='btn '+(tab==='order'?'btn-primary':'btn-light');if(tab==='db')renderDbTable();else renderOrderTable()}
 document.getElementById('dbSearch').addEventListener('input',()=>{clearTimeout(dbTimer);dbTimer=setTimeout(()=>{dbPage=1;renderDbTable()},180)});
-function renderDbTable(){const q=norm(document.getElementById('dbSearch').value);let filtered=q?itemsArray.filter(x=>x.normName.includes(q)||norm(x.bestSupplier).includes(q)):itemsArray;const total=filtered.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));dbPage=Math.min(dbPage,pages);const start=(dbPage-1)*PAGE_SIZE,rows=filtered.slice(start,start+PAGE_SIZE);document.getElementById('dbTableBody').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${start+i+1}</td><td class="font-bold">${esc(x.name)}</td><td>${esc(x.unit)}</td><td class="font-bold text-emerald-700">${money(x.minPrice)}</td><td>${esc(x.bestSupplier)}</td><td>${Object.keys(x.suppliers||{}).length}</td><td>${Number(x.orderCount||0)}</td><td>${money(x.lastRecordedPrice)}</td></tr>`).join(''):'<tr><td colspan="8" class="text-center p-8 text-slate-400">لا توجد نتائج</td></tr>';document.getElementById('dbPagination').innerHTML=`<span>عرض ${total?start+1:0} إلى ${Math.min(start+PAGE_SIZE,total)} من ${total.toLocaleString('en-US')} صنف</span><div class="flex gap-2 items-center"><button class="btn btn-light" ${dbPage===1?'disabled':''} onclick="changePage(${dbPage-1})">السابق</button><b>صفحة ${dbPage} / ${pages}</b><button class="btn btn-light" ${dbPage===pages?'disabled':''} onclick="changePage(${dbPage+1})">التالي</button></div>`}
+function renderDbTable(){const q=norm(document.getElementById('dbSearch').value);let filtered=q?itemsArray.filter(x=>x.normName.includes(q)||norm(x.bestSupplier).includes(q)):itemsArray;const total=filtered.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));dbPage=Math.min(dbPage,pages);const start=(dbPage-1)*PAGE_SIZE,rows=filtered.slice(start,start+PAGE_SIZE);document.getElementById('dbTableBody').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${start+i+1}</td><td class="font-bold">${esc(x.name)}</td><td>${esc(x.unit)}</td><td class="font-bold text-emerald-700">${money(x.minPrice)}</td><td>${esc(x.bestSupplier)}</td><td>${Object.keys(x.suppliers||{}).length}</td><td>${Number(x.orderCount||0)}</td><td>${Number(x.totalQty||0).toLocaleString('en-US')}</td><td>${money(x.lastRecordedPrice)}</td></tr>`).join(''):'<tr><td colspan="9" class="text-center p-8 text-slate-400">لا توجد نتائج</td></tr>';document.getElementById('dbPagination').innerHTML=`<span>عرض ${total?start+1:0} إلى ${Math.min(start+PAGE_SIZE,total)} من ${total.toLocaleString('en-US')} صنف</span><div class="flex gap-2 items-center"><button class="btn btn-light" ${dbPage===1?'disabled':''} onclick="changePage(${dbPage-1})">السابق</button><b>صفحة ${dbPage} / ${pages}</b><button class="btn btn-light" ${dbPage===pages?'disabled':''} onclick="changePage(${dbPage+1})">التالي</button></div>`}
 function changePage(p){dbPage=p;renderDbTable()}
 async function clearDatabase(){if(!confirm('هل تريد حذف جميع الأصناف والأسعار التاريخية؟'))return;await idbWrite([],true);itemsArray=[];rebuildIndexes();currentOrder=[];orderCounter=1;saveOrder();updateOrderNo();renderDbTable();renderOrderTable()}
 
 document.getElementById('excelInput').addEventListener('change',importExcelFile);
-async function importExcelFile(e){const files=[...e.target.files];if(!files.length)return;const status=document.getElementById('importStatus');status.classList.remove('hidden');let movements=0,changed=new Set();
-try{for(const file of files){status.textContent='قراءة الملف: '+file.name;const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const sheet of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:''});let supplier='مورد غير محدد',inside=false,ix={item:-1,price:-1,unit:-1,supplier:-1};for(const row of rows){if(!row?.some(v=>String(v).trim()))continue;const nr=row.map(norm);const addr=nr.findIndex(v=>v.includes('العنوان'));if(addr>=0&&!inside){for(let c=addr+1;c<row.length;c++){const v=String(row[c]||'').trim();if(v&&!norm(v).includes('ملاحظات')){supplier=v;break}}}const item=nr.findIndex(v=>v.includes('اسم الصنف')||v==='الصنف'||v==='item'||v==='name'),price=nr.findIndex(v=>v.includes('السعر')||v==='price'||v==='cost');if(item>=0&&price>=0){ix={item,price,unit:nr.findIndex(v=>v.includes('الوحدة')||v==='unit'),supplier:nr.findIndex(v=>v.includes('المورد')||v==='supplier')};inside=true;continue}if(!inside)continue;if(nr.some(v=>v.includes('الإجمالي')||v.includes('الاجمالي')||v.includes('رقم الفاتورة'))){inside=false;continue}const name=String(row[ix.item]||'').trim(),p=Number(String(row[ix.price]??'').replace(/,/g,''));if(!name||!Number.isFinite(p)||p<=0)continue;const unit=ix.unit>=0?String(row[ix.unit]||'أساسي').trim():'أساسي',sup=ix.supplier>=0&&String(row[ix.supplier]||'').trim()?String(row[ix.supplier]).trim():supplier,key=norm(name)+'|||'+norm(unit);let x=itemsMap.get(key);if(!x)x={key,name,normName:norm(name),unit,minPrice:p,bestSupplier:sup,orderCount:0,lastRecordedPrice:p,suppliers:{}};x.orderCount=(x.orderCount||0)+1;x.lastRecordedPrice=p;x.suppliers=x.suppliers||{};if(!x.suppliers[sup])x.suppliers[sup]={minPrice:p,lastPrice:p,count:0};x.suppliers[sup].count++;x.suppliers[sup].lastPrice=p;x.suppliers[sup].minPrice=Math.min(x.suppliers[sup].minPrice,p);if(p<x.minPrice){x.minPrice=p;x.bestSupplier=sup}itemsMap.set(key,x);changed.add(key);movements++}}}}
-const records=[...changed].map(k=>itemsMap.get(k));for(let i=0;i<records.length;i+=1000){await idbWrite(records.slice(i,i+1000));status.textContent=`حفظ البيانات... ${Math.min(i+1000,records.length).toLocaleString('en-US')} / ${records.length.toLocaleString('en-US')}`}itemsArray=[...itemsMap.values()];rebuildIndexes();dbPage=1;renderDbTable();status.classList.add('hidden');alert(`اكتمل الاستيراد: ${movements.toLocaleString('en-US')} حركة، وإجمالي ${itemsArray.length.toLocaleString('en-US')} صنف.`)}catch(err){console.error(err);status.textContent='تعذر استيراد الملف. راجع تنسيق الأعمدة.';alert('حدث خطأ أثناء الاستيراد.')}finally{e.target.value=''}}
+function excelCellText(v){
+  if(v instanceof Date) return v.toISOString().slice(0,10);
+  return String(v ?? '').trim();
+}
+function excelNumber(v){
+  if(v===null || v===undefined || v==='') return NaN;
+  if(typeof v==='number') return Number.isFinite(v)?v:NaN;
+  const digits='٠١٢٣٤٥٦٧٨٩';
+  const s=String(v).trim().replace(/[٠-٩]/g,d=>digits.indexOf(d))
+    .replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'');
+  const n=Number(s); return Number.isFinite(n)?n:NaN;
+}
+function headerIndex(headers, tests){
+  return headers.findIndex(h=>tests.some(t=>h===t || h.includes(t)));
+}
+function getNextValue(row, labelIndex){
+  if(labelIndex<0) return '';
+  // Modern Soft prints the value to the LEFT of its label in these header rows.
+  for(let c=labelIndex-1;c>=0;c--){
+    const v=excelCellText(row[c]);
+    if(v) return v;
+  }
+  for(let c=labelIndex+1;c<row.length;c++){
+    const v=excelCellText(row[c]);
+    if(v) return v;
+  }
+  return '';
+}
+function extractModernMeta(rows, start){
+  let supplier='مورد غير محدد', invoice='', date='', supplierCode='';
+  const from=Math.max(0,start-12), to=Math.min(rows.length,start+1);
+  for(let r=from;r<to;r++){
+    const row=rows[r]||[], h=row.map(norm);
+    const address=h.findIndex(v=>v.includes('العنوان'));
+    if(address>=0){
+      // Modern Soft places the supplier value in a merged cell after the label.
+      const candidates=[row[address+3],row[address+2],row[address+1]];
+      const v=candidates.map(excelCellText).find(Boolean);
+      if(v && !norm(v).includes('ملاحظات')) supplier=v;
+    }
+    const invLabel=h.findIndex(v=>v.includes('رقم الفاتورة'));
+    if(invLabel>=0) invoice=getNextValue(row,invLabel) || invoice;
+    const dateLabel=h.findIndex(v=>v==='التاريخ' || v.includes('التاريخ'));
+    if(dateLabel>=0) date=getNextValue(row,dateLabel) || date;
+    const codeLabel=h.findIndex(v=>v.includes('رقم المورد'));
+    if(codeLabel>=0) supplierCode=getNextValue(row,codeLabel) || supplierCode;
+  }
+  return {supplier,invoice,date,supplierCode};
+}
+function detectModernHeader(row){
+  const h=row.map(norm);
+  const item=headerIndex(h,['اسم الصنف','الصنف']);
+  const price=headerIndex(h,['السعر','سعر']);
+  const qty=headerIndex(h,['الكمية','كميه']);
+  const unit=headerIndex(h,['الوحدة']);
+  if(item>=0 && price>=0 && qty>=0 && unit>=0){
+    return {
+      item, price, qty, unit,
+      expiry:headerIndex(h,['تاريخ الانتهاء','الانتهاء']),
+      batch:headerIndex(h,['رقم التشغيلة','التشغيلة']),
+      supplier:headerIndex(h,['المورد'])
+    };
+  }
+  return null;
+}
+function detectTabularHeader(row){
+  const h=row.map(norm);
+  const item=headerIndex(h,['اسم الصنف','الصنف','item name','item']);
+  const price=headerIndex(h,['سعر الشراء','السعر','price','cost']);
+  if(item<0 || price<0) return null;
+  return {
+    item,price,
+    qty:headerIndex(h,['الكمية','كميه','quantity','qty']),
+    unit:headerIndex(h,['الوحدة','unit']),
+    supplier:headerIndex(h,['المورد','supplier']),
+    expiry:headerIndex(h,['تاريخ الانتهاء','الانتهاء','expiry']),
+    batch:headerIndex(h,['رقم التشغيلة','التشغيلة','batch']),
+    invoice:headerIndex(h,['رقم الفاتورة','invoice']),
+    date:headerIndex(h,['التاريخ','date']),
+    supplierCode:headerIndex(h,['رقم المورد','supplier code'])
+  };
+}
+async function importExcelFile(e){
+  const files=[...(e.target.files||[])]; if(!files.length)return;
+  const status=document.getElementById('importStatus');
+  status.classList.remove('hidden');
+  let movements=0, skipped=0, invoices=new Set(), changed=new Set();
+  try{
+    for(const file of files){
+      status.textContent='قراءة الملف: '+file.name;
+      const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+      for(const sheetName of wb.SheetNames){
+        const ws=wb.Sheets[sheetName];
+        const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+        let mode='', cols=null, meta={supplier:'مورد غير محدد',invoice:'',date:'',supplierCode:''};
+        for(let ri=0;ri<rows.length;ri++){
+          const row=rows[ri]||[];
+          if(!row.some(v=>excelCellText(v))) continue;
+          const modernCols=detectModernHeader(row);
+          const tableCols=modernCols || detectTabularHeader(row);
+          if(tableCols){
+            cols=tableCols;
+            mode=modernCols?'modern':'tabular';
+            if(mode==='modern'){
+              meta=extractModernMeta(rows,ri);
+              // Modern Soft fixed positions are fallback only when merged header text
+              // has been lost by the spreadsheet exporter.
+              cols={...cols,
+                expiry:cols.expiry>=0?cols.expiry:6,
+                batch:cols.batch>=0?cols.batch:9,
+                unit:cols.unit>=0?cols.unit:18,
+                qty:cols.qty>=0?cols.qty:22,
+                price:cols.price>=0?cols.price:26,
+                item:cols.item>=0?cols.item:29
+              };
+              if(meta.invoice) invoices.add(meta.invoice);
+            }
+            continue;
+          }
+          if(!cols) continue;
+          const nr=row.map(norm);
+          // A new Modern Soft invoice header resets the table context and metadata.
+          if(mode==='modern' && nr.some(v=>v.includes('فاتورة مشتروات')||v.includes('فاتورة مشتريات'))){
+            cols=null; mode=''; continue;
+          }
+          if(nr.some(v=>v.includes('الاجمالي')||v.includes('الإجمالي')||v.includes('إلإجمالي')||v.includes('اجمال')||v.includes('إجمال')||v.includes('المستلم')||v.includes('امين المستودع')||v.includes('أمين المستودع'))){
+            cols=null; mode=''; continue;
+          }
+          const name=excelCellText(row[cols.item]);
+          const price=excelNumber(row[cols.price]);
+          if(!name || !Number.isFinite(price) || price<=0){skipped++;continue;}
+          const unit=cols.unit>=0 ? (excelCellText(row[cols.unit]) || (mode==='modern'?excelCellText(row[cols.unit+1]):'') || 'أساسي') : 'أساسي';
+          const qtyRaw=cols.qty>=0?excelNumber(row[cols.qty]):1;
+          const qty=Number.isFinite(qtyRaw)&&qtyRaw>0?qtyRaw:1;
+          const supplier=(cols.supplier>=0 && excelCellText(row[cols.supplier])) || meta.supplier || 'مورد غير محدد';
+          const invoice=(cols.invoice>=0 && excelCellText(row[cols.invoice])) || meta.invoice || '';
+          const date=(cols.date>=0 && excelCellText(row[cols.date])) || meta.date || '';
+          const batch=cols.batch>=0?excelCellText(row[cols.batch]):'';
+          const expiry=cols.expiry>=0?excelCellText(row[cols.expiry]):'';
+          const supplierCode=cols.supplierCode>=0?excelCellText(row[cols.supplierCode]):meta.supplierCode||'';
+          if(invoice) invoices.add(invoice);
+          const key=norm(name)+'|||'+norm(unit);
+          let x=itemsMap.get(key);
+          if(!x) x={key,name,normName:norm(name),unit,minPrice:price,bestSupplier:supplier,orderCount:0,totalQty:0,lastRecordedPrice:price,suppliers:{},batches:[],importedLineIds:{}};
+          x.suppliers=x.suppliers||{}; x.batches=x.batches||[]; x.importedLineIds=x.importedLineIds||{};
+          // Stable line ID prevents importing the same invoice twice from duplicating counts.
+          const lineId=[sheetName,invoice,date,ri,name,unit,supplier,batch,expiry,price,qty].join('|');
+          if(x.importedLineIds[lineId]){skipped++;continue;}
+          x.importedLineIds[lineId]=true;
+          if(!x.suppliers[supplier]) x.suppliers[supplier]={minPrice:price,lastPrice:price,count:0,totalQty:0};
+          const sd=x.suppliers[supplier];
+          sd.count=(sd.count||0)+1; sd.totalQty=(sd.totalQty||0)+qty;
+          sd.lastPrice=price; sd.minPrice=Math.min(Number(sd.minPrice??price),price);
+          x.orderCount=(x.orderCount||0)+1; x.totalQty=(x.totalQty||0)+qty;
+          x.lastRecordedPrice=price;
+          if(price<Number(x.minPrice??price)){x.minPrice=price;x.bestSupplier=supplier;}
+          x.batches.push({supplier,supplierCode,invoice,date,batch,expiry,price,qty});
+          itemsMap.set(key,x); changed.add(key); movements++;
+        }
+      }
+    }
+    const records=[...changed].map(k=>itemsMap.get(k));
+    for(let i=0;i<records.length;i+=500){
+      await idbWrite(records.slice(i,i+500));
+      status.textContent=`حفظ البيانات... ${Math.min(i+500,records.length).toLocaleString('en-US')} / ${records.length.toLocaleString('en-US')}`;
+    }
+    itemsArray=[...itemsMap.values()]; rebuildIndexes(); dbPage=1; renderDbTable();
+    status.classList.add('hidden');
+    alert(`اكتمل الاستيراد.\nحركات جديدة: ${movements.toLocaleString('en-US')}\nفواتير مكتشفة: ${invoices.size.toLocaleString('en-US')}\nحركات مكررة تم تجاوزها: ${skipped.toLocaleString('en-US')}\nإجمالي الأصناف الفريدة: ${itemsArray.length.toLocaleString('en-US')}`);
+  }catch(err){
+    console.error('Excel import error:',err);
+    status.textContent='تعذر استيراد الملف: '+(err.message||'خطأ غير معروف');
+    alert('حدث خطأ أثناء الاستيراد. راجع رسالة الخطأ في وحدة التحكم.');
+  }finally{e.target.value='';}
+}
 
 const input=document.getElementById('orderItemInput'),drop=document.getElementById('autocompleteDropdown');
 input.addEventListener('input',()=>{clearTimeout(orderTimer);orderTimer=setTimeout(()=>{renderPredictions();showPurchaseOptions()},100)});
